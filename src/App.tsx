@@ -29,6 +29,11 @@ const local = (() => { try { return window.localStorage; } catch { return null; 
 const session = (() => { try { return window.sessionStorage; } catch { return null; } })();
 const POPUP_ROUTES = ['/cookies', '/cookies/settings', '/newsletter'];
 
+// Chatbot: the launcher stays fixed at the bottom right of the window on every page (Figma: 32 px from the edges),
+// and opens the Chat / Thread states drawn in the chat screens. Thread bottom sits 105 px above the window bottom.
+type ChatState = 'open' | 'conversation' | 'not-helpful' | 'whatsapp' | null;
+const CHAT_SRC: Record<string, string> = { open: 'chat-open', conversation: 'chat-conversation', 'not-helpful': 'chat-nothelpful', whatsapp: 'chat-whatsapp' };
+
 // The mega menu panel inside a "Home - Mega menu (…)" screen.
 const findMega = (n: SpecNode): SpecNode | null => {
   if ((n.c || '').startsWith('Mega Menu')) return n;
@@ -59,6 +64,10 @@ export default function App() {
     open: (k: Popup) => setPopup(k),
     decideCookies: () => { store.set(local, 'gm-cookies'); setCookiesDone(true); setPopup(null); },
   }), [popup]);
+  const [chat, setChat] = useState<ChatState>(null);
+  const [chatLayers, setChatLayers] = useState<Record<string, SpecNode>>({});
+  useEffect(() => { Promise.all([['launcher', 'chat-collapsed', 'Chat Launcher'], ['launcher-open', 'chat-open', 'Chat Launcher'], ...Object.entries(CHAT_SRC).map(([k, f]) => [k, f, 'Chat'])].map(async ([k, f, name]) => { const s = await load(f); return [k, (s.k || []).find(c => c.n === name)] as const; })).then(list => setChatLayers(Object.fromEntries(list.filter(([, n]) => n) as [string, SpecNode][]))); }, []);
+  const chatUi = useMemo(() => ({ chat, setChat }), [chat]);
   const [scale, setScale] = useState(1);
   const [winH, setWinH] = useState(window.innerHeight);
 
@@ -72,7 +81,8 @@ export default function App() {
     f => { if (!f || f === megaFile) return closeMega(); setMegaFile(f); load(f).then(s => setMega(findMega(s))); },
     route,
     ui,
-  ), [nav, route, megaFile, ui]);
+    chatUi,
+  ), [nav, route, megaFile, ui, chatUi]);
 
   // the mega menu opens under the top bar of the current screen
   const menuTop = useMemo(() => { if (!spec?.k) return 0; let y = 0; for (const k of spec.k) { y += k.h; if ((k.c || '').startsWith('Top Bar')) return y; } return 0; }, [spec]);
@@ -89,6 +99,16 @@ export default function App() {
           <div className="mega" style={{ top: menuTop }}>
             <Node n={{ ...mega, abs: undefined }} dir={null} path={[]} />
             <div className="mega-scrim" onClick={closeMega} />
+          </div>
+        )}
+        {!route.startsWith('/chat') && chatLayers.launcher && (
+          <div className="chat-layer" style={{ position: 'fixed', right: 32, bottom: 32, zIndex: 90 }}>
+            {chat && chatLayers[chat] && (
+              <div style={{ position: 'absolute', right: 0, bottom: 1024 - 919 - 32, width: 400 }}>
+                <Node n={{ ...chatLayers[chat], abs: undefined, x: 0, y: 0 }} dir={null} path={[]} />
+              </div>
+            )}
+            <Node n={{ ...(chat && chatLayers['launcher-open'] ? chatLayers['launcher-open'] : chatLayers.launcher), abs: undefined, x: 0, y: 0 }} dir={null} path={[]} />
           </div>
         )}
         {popup && layers[popup] && (

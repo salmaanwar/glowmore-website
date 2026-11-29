@@ -27,3 +27,8 @@ img { user-select: none; }
 .stack-card { transition: transform 350ms ease-out; }
 
 .popup-close { cursor: pointer; }
+
+.chat-launch { cursor: pointer; }
+
+/* Announcement Rotator messages fade like the Figma Dissolve */
+.ann-slide { transition: opacity 300ms ease-out; }

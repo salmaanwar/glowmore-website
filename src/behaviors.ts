@@ -2,6 +2,7 @@
 // so the screens stay exactly as exported from Figma and only gain links and actions.
 import React from 'react';
 import { ProductStack } from './render/ProductStack';
+import { AnnouncementRotator } from './render/AnnouncementRotator';
 import type { SpecNode } from './render/types';
 import type { Behavior } from './render/Renderer';
 import { MEGA } from './routes';
@@ -118,11 +119,28 @@ const quizNext = (route: string) => {
 };
 
 export interface PopupUi { popup: string | null; close: () => void; open: (k: 'cookie' | 'settings' | 'news') => void; decideCookies: () => void }
-export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string, ui?: PopupUi) {
+export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string, ui?: PopupUi, chatUi?: { chat: string | null; setChat: (s: any) => void }) {
   return (n: SpecNode, path: SpecNode[]): Behavior | undefined => {
     const s = set(n);
     const click = (to: string) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); go(to); } });
     const l = () => (label(n) || '').trim();
+
+    // chatbot: the page's own launcher is replaced by the fixed one (App); the fixed launcher and thread drive the chat states
+    if (n.n === 'Chat Launcher' && path.length === 1) return { hidden: true };
+    if (chatUi) {
+      const act = (f: () => void) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); f(); } });
+      const inChat = path.length === 0 || inside(path, p => set(p).startsWith('Chat'));
+      if (set(n) === 'Chat' && path.length === 0 && (n.c || '').includes('Launcher')) return { ...act(() => chatUi.setChat(chatUi.chat ? null : 'open')), className: 'chat-launch' };
+      if ((n.c || '').startsWith('Chat / Launcher') && path.length === 0) return { ...act(() => chatUi.setChat(chatUi.chat ? null : 'open')), className: 'chat-launch' };
+      if (inChat && chatUi.chat && path.length > 0) {
+        const t = l();
+        if (n.n === 'Close') return act(() => chatUi.setChat(null));
+        if (s === 'Chip' && chatUi.chat === 'open') return act(() => chatUi.setChat('conversation'));
+        if (s === 'Button' && /^Chat on WhatsApp$/.test(t)) return act(() => chatUi.setChat('whatsapp'));
+        if (s === 'Button' && /^Keep asking$/.test(t)) return act(() => chatUi.setChat('conversation'));
+        if (s === 'Icon Button' && n.n === 'Icon Button' && chatUi.chat === 'conversation') return act(() => chatUi.setChat('not-helpful')); /* send */
+      }
+    }
 
     // pop-ups shown over the page (cookie banner, Cookie settings, newsletter)
     if (ui && ui.popup) {
@@ -138,6 +156,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     }
 
     // Glowmore picks: the Product Stack works like the Figma prototype (arrows and swipe move the cards)
+    if (s === 'Announcement Rotator' && !inside(path, p => set(p) === 'Announcement Rotator')) return { render: React.createElement(AnnouncementRotator, { n, path }) };
     if (s === 'Product Stack') return { render: React.createElement(ProductStack, { n, path }) };
 
     // Glowmore logo -> home: every wordmark, and any logo in a header, footer or drawer (not the bank "Payment Logo")
