@@ -34,19 +34,22 @@ export default function App() {
   const { file, title } = ROUTES[route];
   const [spec, setSpec] = useState<SpecNode | null>(cache[file] || null);
   const [mega, setMega] = useState<SpecNode | null>(null);
+  const [megaFile, setMegaFile] = useState<string | null>(null); /* the open mega menu: opens and closes on click only */
+  const closeMega = () => { setMega(null); setMegaFile(null); };
+  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") closeMega(); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
   const [scale, setScale] = useState(1);
   const [winH, setWinH] = useState(window.innerHeight);
 
-  useEffect(() => { let on = true; load(file).then(s => on && setSpec(s)); setMega(null); window.scrollTo(0, 0); document.title = `${title} · Glowmore`; return () => { on = false; }; }, [file, title]);
+  useEffect(() => { let on = true; load(file).then(s => on && setSpec(s)); setMega(null); setMegaFile(null); window.scrollTo(0, 0); document.title = `${title} · Glowmore`; return () => { on = false; }; }, [file, title]);
   useEffect(() => { const to = AUTO[route]; if (!to) return; const t = window.setTimeout(() => nav(to[0], { replace: true }), to[1]); return () => window.clearTimeout(t); }, [route, nav]);
   useEffect(() => { const fit = () => { setScale(Math.min(1, document.documentElement.clientWidth / 1440)); setWinH(window.innerHeight); }; fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
 
   const resolver = useMemo(() => makeResolver(
     to => nav(to),
     () => (window.history.length > 1 ? nav(-1) : nav('/')),
-    f => { if (!f) return setMega(null); load(f).then(s => setMega(findMega(s))); },
+    f => { if (!f || f === megaFile) return closeMega(); setMegaFile(f); load(f).then(s => setMega(findMega(s))); },
     route,
-  ), [nav, route]);
+  ), [nav, route, megaFile]);
 
   // the mega menu opens under the top bar of the current screen
   const menuTop = useMemo(() => { if (!spec?.k) return 0; let y = 0; for (const k of spec.k) { y += k.h; if ((k.c || '').startsWith('Top Bar')) return y; } return 0; }, [spec]);
@@ -60,9 +63,9 @@ export default function App() {
           </ViewportCtx.Provider>
         ) : <div style={{ height: '100vh' }} />}
         {mega && (
-          <div className="mega" style={{ top: menuTop }} onMouseLeave={() => setMega(null)}>
+          <div className="mega" style={{ top: menuTop }}>
             <Node n={{ ...mega, abs: undefined }} dir={null} path={[]} />
-            <div className="mega-scrim" onMouseEnter={() => setMega(null)} />
+            <div className="mega-scrim" onClick={closeMega} />
           </div>
         )}
       </div>

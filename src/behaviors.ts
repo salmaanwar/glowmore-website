@@ -133,11 +133,11 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     if (route === '/sparkle/caught' && s === 'Button') return click('/sparkle/after');
     if (route === '/secret/search' && s === 'Search Suggestions') return click('/secret/offers');
 
-    // top navigation: hover opens the mega menu, click goes to the category
+    // top navigation: a click on a category (label or chevron) opens its mega menu; no hover
     if (s === 'Nav Item') {
       const t = l();
       if (ACCOUNT_NAV[t] && inside(path, p => set(p) === 'Sidebar' || set(p) === 'Menu')) return click(ACCOUNT_NAV[t]);
-      if (MEGA[t]) return { onMouseEnter: () => openMega(MEGA[t]), ...click(NAV[t] || '/serums') };
+      if (MEGA[t]) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); openMega(MEGA[t]); } }; /* label or chevron: opens / closes its mega menu (Shop all ... inside the menu goes to the page) */
       if (ACCOUNT_NAV[t]) return click(ACCOUNT_NAV[t]);
       return undefined; /* in-page anchors on help pages */
     }
