@@ -48,6 +48,7 @@ const BUTTONS: [RegExp, string][] = [
   [/^(Shop now|Continue shopping|Keep shopping|See trending items|Start shopping|Back to home|Shop with my balance)/, '/'],
   [/^(Shop skincare|Shop all skincare)$/, '/skincare'],
   [/^(Shop all deals|View all offers|All offers|Shop all offers)$/, '/offers'], [/^Shop the sale$/, '/offers/white-friday'],
+  [/^Shop (brightening serums|lips|masks & oils|lotions|perfumes)$/, '/serums'], /* category page offer strips */
   [/^Shop all makeup$/, '/makeup'], [/^Shop all hair$/, '/hair'], [/^Shop all body & wellbeing$/, '/body'], [/^Shop all fragrance$/, '/fragrance'],
   [/^(Browse all products|Browse|Shop the edit|Shop K-Beauty|Shop bestsellers|Shop the deal|Shop beauty kits|View all|Shop all.*)$/, '/serums'],
   [/^Shop the bundle$/, '/product/bundle'], [/^(View details|View product|Back to the product)$/, '/product'],
