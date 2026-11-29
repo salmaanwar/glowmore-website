@@ -12,7 +12,14 @@ A live, clickable version of the Glowmore storefront at 1440 px: every Desktop s
 | Bag | `/bag/added` (mini bag), `/bag`, `/bag/empty`, `/bag/sticker`, `/bag/gift-wrap` |
 | Checkout | `/checkout`, `/checkout/payment`, `/checkout/payment-failed`, `/order/confirmed` |
 | Track my order | `/track`, `/track/on-the-way`, `/track/delivered` |
-| Sign in + account | `/sign-in`, `/sign-in/code`, `/account/orders`, `/account/profile` |
+| Sign in + account | `/sign-in`, `/sign-in/code`, `/account` and its pages (orders, wishlist, addresses, reviews, gift cards, Glow Club, Elite, referrals) |
+| Glow Club + Elite | `/glow-club`, `/elite`, `/elite/plan`, `/elite/payment`, `/elite/welcome`, `/elite/offers` |
+| Gifts + gift quiz | `/gifts`, `/gifts/gift-card`, `/gifts/balance`, `/gift-quiz` (steps 1-6, matching, result) |
+| Search, Brands, Shop by, Offers | `/search/open`, `/search`, `/brands`, `/brands/cosrx`, `/shop-by/concern`, `/offers`, `/offers/white-friday` |
+| Help, Journal, system | `/help` and policy pages, `/about`, `/journal`, `/404`, `/maintenance`, `/cookies`, `/chat`, loading screens |
+| Easter eggs | `/sparkle` (tap the hidden sparkle), `/secret/help` |
+
+Every route and its Figma frame id: `src/routes.ts` (135 screens + 11 mega menus).
 
 Routes use the hash (`#/bag`) so deep links work on GitHub Pages.
 

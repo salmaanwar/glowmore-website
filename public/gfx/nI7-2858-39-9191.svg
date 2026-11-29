@@ -1,24 +1,24 @@
-<svg width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_dd_72_15893)">
-<path d="M5 25C5 11.7452 15.7452 1 29 1C42.2548 1 53 11.7452 53 25C53 38.2548 42.2548 49 29 49C15.7452 49 5 38.2548 5 25Z" fill="white"/>
-<path d="M38 20H32C31.4986 20.0059 31.0005 20.0817 30.52 20.225C26.53 21.465 25.75 26.805 29.22 29.145C30.057 29.705 31.01 29.974 32.01 29.999H38.01C38.01 30.092 38.03 30.997 37.984 31.319C37.824 32.299 36.984 32.949 36.014 32.989H22C20.86 32.943 20.05 32.135 20 30.989V19C20.026 18.359 20.29 17.78 20.819 17.39C21.17 17.12 21.57 17.01 22 17H36C36.969 17.03 37.81 17.692 37.97 18.67C38.02 19 38 19.9 38 20ZM37.324 22.02C38.308 22.18 38.954 23.02 38.994 23.99V25.99C38.968 26.63 38.701 27.21 38.175 27.6C37.824 27.85 37.424 27.96 36.995 27.986H31.995C30.935 27.95 29.955 27.435 29.405 26.506C29.2041 26.1602 29.0738 25.7779 29.0218 25.3814C28.9698 24.9848 28.997 24.5819 29.102 24.196C29.47 22.86 30.64 22.04 32 22H37L37.324 22.02ZM31.774 24.02C30.504 24.317 30.951 26.26 32.232 25.96C33.502 25.663 33.052 23.72 31.774 24.02Z" fill="#0F3442"/>
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_dd_218_22800)">
+<path d="M5 21C5 9.95431 13.9543 1 25 1C36.0457 1 45 9.95431 45 21C45 32.0457 36.0457 41 25 41C13.9543 41 5 32.0457 5 21Z" fill="white"/>
+<path d="M25.324 19.026C25.735 19.093 26.12 19.292 26.414 19.586C27.778 20.95 26.576 23.282 24.676 22.974C24.263 22.906 23.8818 22.7101 23.586 22.414C22.222 21.05 23.424 18.718 25.324 19.026ZM33.324 14.026C34.308 14.186 34.961 15.031 35 16V26C34.978 26.535 34.798 27.03 34.414 27.414C34.03 27.798 33.535 27.978 33 28H17C16.359 27.974 15.771 27.707 15.386 27.181C15.129 26.83 15.017 26.43 15 26V16C15.046 14.854 15.854 14.046 17 14H33L33.324 14.026ZM30.003 26H32.009C31.989 25.359 32.359 24.989 33 25.009V23.003C31.254 22.997 29.997 24.254 30.003 26ZM17 23.003V25.009C17.641 24.989 18.011 25.359 17.991 26H19.997C20.003 24.254 18.746 22.997 17 23.003ZM24.534 17.027C23.8692 17.1049 23.2345 17.3484 22.6882 17.7352C22.1418 18.1221 21.7013 18.6398 21.407 19.241C20.02 22.07 22.345 25.335 25.466 24.973C26.1308 24.8951 26.7655 24.6516 27.3118 24.2648C27.8582 23.8779 28.2987 23.3602 28.593 22.759C29.98 19.93 27.655 16.665 24.534 17.027ZM30.003 16C29.997 17.746 31.254 19.003 33 18.997V16.991C32.359 17.011 31.989 16.641 32.009 16H30.003ZM18 16C17.984 16.641 17.661 17.011 17 16.991V18.997C18.784 19.004 19.974 17.763 20 16H18Z" fill="#1D766D"/>
 </g>
 <defs>
-<filter id="filter0_dd_72_15893" x="0" y="0" width="58" height="58" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_dd_218_22800" x="0" y="0" width="50" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_72_15893"/>
+<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_218_22800"/>
 <feOffset dy="4"/>
 <feGaussianBlur stdDeviation="3"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_72_15893"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_218_22800"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_72_15893"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_218_22800"/>
 <feOffset dy="2"/>
 <feGaussianBlur stdDeviation="2"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="effect1_dropShadow_72_15893" result="effect2_dropShadow_72_15893"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_72_15893" result="shape"/>
+<feBlend mode="normal" in2="effect1_dropShadow_218_22800" result="effect2_dropShadow_218_22800"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_218_22800" result="shape"/>
 </filter>
 </defs>
 </svg>

@@ -13,61 +13,173 @@ export const label = (n: SpecNode): string | null => {
 const set = (n: SpecNode) => (n.c || '').split(' / ')[0];
 const inside = (path: SpecNode[], test: (p: SpecNode) => boolean) => path.some(test);
 
+// Screen-specific labels first: [route test, label, target]
+const ON_ROUTE: [RegExp, RegExp, string][] = [
+  // gift quiz
+  [/^\/gift-quiz\/6/, /^(Next|Show my match)/, '/gift-quiz/matching'],
+  [/^\/gift-quiz\/result/, /^Retake the quiz/, '/gift-quiz'],
+  // reviews: first submit shows the errors, the second one sends
+  [/^\/product\/write-review$/, /^Submit review/, '/product/write-review/errors'],
+  [/^\/product\/write-review\/errors/, /^Submit review/, '/product/write-review/sent'],
+  // gift card balance
+  [/^\/gifts\/balance$/, /^Check (your )?balance/, '/gifts/balance/result'],
+  // Elite membership changes
+  [/^\/account\/elite\/cancel\/why/, /^Cancel membership/, '/account/elite/cancel/done'],
+  [/^\/account\/elite\/cancel$/, /^Continue to cancel/, '/account/elite/cancel/why'],
+  [/^\/elite\/plan/, /^(Continue|Join Elite)/, '/elite/payment'],
+  [/^\/elite\/sign-in/, /^(Sign in|Continue)/, '/elite/plan'],
+  // addresses
+  [/^\/account\/addresses\/edit/, /^(Save address|Cancel)$/, '/account/addresses'],
+  // search
+  [/^\/search\/typing/, /^Clear$/, '/search/open'],
+  [/^\/secret\/help/, /^Search/, '/secret/search'],
+];
+
 // Button / link label -> route
 const BUTTONS: [RegExp, string][] = [
-  [/^Add to bag/, '/bag/added'], [/^Buy now$/, '/checkout'], [/^Checkout$/, '/checkout'], [/^View bag/, '/bag'],
+  // bag + checkout
+  [/^Add to bag/, '/bag/added'], [/^Add 2 to bag/, '/bag/added'], [/^Add bundle to bag/, '/bag/added'], [/^Add$/, '/bag/added'],
+  [/^Buy now$/, '/checkout'], [/^Checkout$/, '/checkout'], [/^View bag/, '/bag'],
   [/^Continue to payment$/, '/checkout/payment'], [/^Place order/, '/order/confirmed'], [/^(Try again|Pay again|Retry)/, '/checkout/payment'],
   [/^Add gift wrapping$/, '/bag/gift-wrap'], [/^Add gift wrap/, '/bag'],
-  [/^Have an account\? Sign in$/, '/sign-in'], [/^Sign out/, '/sign-in'], [/^Join Glow Club$/, '/sign-in'],
-  [/^(Shop now|Continue shopping|See trending items)$/, '/'], [/^Shop skincare$/, '/skincare'], [/^Shop all skincare$/, '/skincare'],
-  [/^(Shop all deals|View all offers|View all|Serums & ampoules|Shop all.*)$/, '/serums'],
-  [/^See all .* reviews$/, '/product/reviews'], [/^Buy again$/, '/bag'], [/^View order$/, '/track/delivered'],
-  [/^Notify me$/, '/product'],
+  [/^Have an account\? Sign in/, '/sign-in'], [/^Signed in as/, '/account'], [/^Sign out/, '/sign-in'],
+  [/^Sign in or create account$/, '/sign-in'], [/^Sign in$/, '/sign-in'],
+  // shopping
+  [/^(Shop now|Continue shopping|Keep shopping|See trending items|Start shopping|Back to home|Shop with my balance)/, '/'],
+  [/^(Shop skincare|Shop all skincare)$/, '/skincare'],
+  [/^(Shop all deals|View all offers|All offers|Shop all offers)$/, '/offers'], [/^Shop the sale$/, '/offers/white-friday'],
+  [/^(Browse all products|Browse|Shop the edit|Shop K-Beauty|Shop bestsellers|Shop the deal|Shop beauty kits|View all|Shop all.*)$/, '/serums'],
+  [/^Shop the bundle$/, '/product/bundle'], [/^(View details|View product|Back to the product)$/, '/product'],
+  [/^See all .* reviews$/, '/product/reviews'], [/^Notify me$/, '/product/notify-me'],
+  [/^Write a review/, '/product/write-review'], [/^Edit review$/, '/product/write-review'], [/^See my reviews$/, '/account/reviews'],
+  // orders
+  [/^(Buy again|Reorder all)$/, '/account/orders/reordered'], [/^View order$/, '/account/orders/detail'],
+  [/^(See all orders|Back to orders|Go to my orders)$/, '/account/orders'], [/^Track my order$/, '/track/on-the-way'],
+  [/^(Start a return|Return items|Request a return)/, '/help/returns'],
+  // account
+  [/^(Go to my account)$/, '/account'], [/^(Add address|\+ Add a new address|Edit)$/, '/account/addresses/edit'],
+  [/^Invite friends/, '/account/refer'], [/^(Copy link|Share on WhatsApp)$/, '/account/refer/reward'], [/^Keep sharing$/, '/account/refer'],
+  [/^Complete profile/, '/account/beauty-profile'], [/^Add my birthday/, '/account/profile'],
+  // Glow Club + Elite
+  [/^Join Glow Club$/, '/sign-in'], [/^Join now/, '/glow-club'], [/^(See my points|Open my Glow Club|See all rewards)/, '/account/glow-club'],
+  [/^How points work$/, '/help/glow-club'], [/^See all tiers and benefits$/, '/glow-club'],
+  [/^(Join Elite|See plans|Join Elite to buy)/, '/elite/plan'], [/^Join to save$/, '/elite'], [/^About Elite$/, '/elite'],
+  [/^Pay EGP/, '/elite/welcome'], [/^(Go to My Elite|Keep my Elite|Back)$/, '/account/elite'],
+  [/^(Shop Elite offers|Elite offers)$/, '/elite/offers'], [/^See all secret offers$/, '/secret/offers'],
+  [/^Change plan$/, '/account/elite/change-plan'], [/^Confirm change$/, '/account/elite/plan-changed'], [/^Cancel membership$/, '/account/elite/cancel'],
+  // gifts
+  [/^Take the gift quiz$/, '/gift-quiz'], [/^Start the quiz$/, '/gift-quiz/1'], [/^Back to gifts$/, '/gifts'],
+  [/^(Buy a gift card|Gift cards)$/, '/gifts/gift-card'], [/^(Check balance|Check your balance)$/, '/gifts/balance'], [/^How to use it$/, '/gifts/balance/how-to-use'],
+  [/^(Shop under|Gifts for|Gift sets|Under .*EGP|Shop luxury|Ramadan|Mother|Valentine|Birthday$)/, '/gifts/results'],
+  // help + system
+  [/^(Chat with us|Chat on WhatsApp)$/, '/chat/open'], [/^Keep asking$/, '/chat/conversation'],
+  [/^Manage preferences$/, '/cookies/settings'], [/^(Accept all|Decline|Save my choices)$/, '/'],
+  [/^(Read the article|Read more)$/, '/journal/article'],
+  [/^Brands A–Z$/, '/brands'], [/^(View all brands|Shop all brands|Featured brands)$/, '/brands'], [/^(All local brands|Made in Egypt)$/, '/brands/made-in-egypt'],
 ];
-const BREADCRUMB: Record<string, string> = { 'Home': '/', 'Skincare': '/skincare', 'Serums & ampoules': '/serums', 'Bag': '/bag', 'Details': '/checkout', 'Payment': '/checkout/payment' };
-const ACCOUNT_NAV: Record<string, string> = { 'Shop': '/', 'Orders': '/account/orders', 'Profile': '/account/profile' };
+
+// Footer and policy links
+const FOOTER: Record<string, string> = {
+  'Delivery': '/help/delivery', 'Shipping': '/help/delivery', 'Returns': '/help/returns', 'Refund policy': '/help/returns', 'Warranty': '/help/warranty',
+  'Payment methods': '/help/payment-methods', 'Track order': '/track', 'Contact us': '/help/contact', 'Our story': '/about', 'Careers': '/about',
+  'The Glow Journal': '/journal', 'Glow points': '/glow-club', 'Privacy policy': '/help/privacy', 'Terms & conditions': '/help/terms',
+  'Terms of service': '/help/terms', 'Cookie settings': '/cookies/settings', 'Skincare': '/skincare', 'Makeup': '/serums', 'Hair': '/serums', 'Offers': '/offers',
+};
+// Top navigation item -> page (hover still opens its mega menu)
+const NAV: Record<string, string> = { 'Offers': '/offers', 'Skincare': '/skincare', 'Brands': '/brands', 'Gifts & Sets': '/gifts', 'Shop by': '/shop-by/concern' };
+const BREADCRUMB: Record<string, string> = {
+  'Home': '/', 'Skincare': '/skincare', 'Serums & ampoules': '/serums', 'Bag': '/bag', 'Details': '/checkout', 'Payment': '/checkout/payment',
+  'Brands': '/brands', 'Gifts': '/gifts', 'Offers': '/offers', 'Help centre': '/help', 'The Glow Journal': '/journal', 'Journal': '/journal',
+  'My account': '/account', 'Account': '/account', 'Orders': '/account/orders', 'Glow Club': '/glow-club', 'GlowMore Elite': '/elite', 'Shop by': '/shop-by/concern',
+};
+const ACCOUNT_NAV: Record<string, string> = {
+  'Shop': '/', 'Overview': '/account', 'Orders': '/account/orders', 'Profile': '/account/profile', 'Glow Club': '/account/glow-club',
+  'My reviews': '/account/reviews', 'Wishlist': '/account/wishlist', 'Gift cards & credit': '/account/gift-cards', 'My Elite': '/account/elite',
+  'Referrals': '/account/refer', 'Addresses': '/account/addresses', 'Beauty profile': '/account/beauty-profile',
+};
+const SHOP_BY: Record<string, string> = { 'Concern': '/shop-by/concern', 'Skin type': '/shop-by/skin-type', 'Budget': '/shop-by/budget' };
+const SKIN = /^(Dry|Oily|Combination|Normal|Sensitive)$|^Shop (dry|oily|combination|normal|sensitive) skin$/;
+
+// next step of the gift quiz
+const quizNext = (route: string) => {
+  if (route === '/gift-quiz') return '/gift-quiz/1';
+  const m = route.match(/^\/gift-quiz\/(\d)$/);
+  if (m) return +m[1] >= 6 ? '/gift-quiz/matching' : `/gift-quiz/${+m[1] + 1}`;
+  if (route === '/gift-quiz/6/goods') return '/gift-quiz/matching';
+  return null;
+};
 
 export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string) {
   return (n: SpecNode, path: SpecNode[]): Behavior | undefined => {
     const s = set(n);
     const click = (to: string) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); go(to); } });
+    const l = () => (label(n) || '').trim();
 
     // logo -> home
     if (s === 'Logo' && inside(path, p => /Top Bar|Header/.test(p.c || p.n))) return click('/');
 
+    // easter eggs
+    if (s === 'Hidden Sparkle') return click(route === '/sparkle' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
+    if (route === '/sparkle/caught' && s === 'Button') return click('/sparkle/after');
+    if (route === '/secret/search' && s === 'Search Suggestions') return click('/secret/offers');
+
     // top navigation: hover opens the mega menu, click goes to the category
     if (s === 'Nav Item') {
-      const l = label(n) || '';
-      if (ACCOUNT_NAV[l] && route.startsWith('/account')) return click(ACCOUNT_NAV[l]);
-      if (MEGA[l]) return { onMouseEnter: () => openMega(MEGA[l]), ...click(l === 'Skincare' ? '/skincare' : '/serums') };
-      if (/Orders/.test(l)) return click('/account/orders'); if (/Profile/.test(l)) return click('/account/profile');
+      const t = l();
+      if (ACCOUNT_NAV[t] && inside(path, p => set(p) === 'Sidebar' || set(p) === 'Menu')) return click(ACCOUNT_NAV[t]);
+      if (MEGA[t]) return { onMouseEnter: () => openMega(MEGA[t]), ...click(NAV[t] || '/serums') };
+      if (ACCOUNT_NAV[t]) return click(ACCOUNT_NAV[t]);
+      return undefined; /* in-page anchors on help pages */
     }
     if (inside(path, p => set(p) === 'Top Bar')) {
       if (n.n === 'Bag') return click('/bag');
-      if (n.n === 'Account') return click('/sign-in');
-      if (n.n === 'Wishlist') return click('/account/orders');
+      if (n.n === 'Account') return click(route.startsWith('/account') ? '/account' : '/sign-in');
+      if (n.n === 'Wishlist') return click('/account/wishlist');
+      if (s === 'Search') return click(route.startsWith('/secret') ? '/secret/search' : route === '/search/open' ? '/search/typing' : '/search/open');
     }
-    if (s === 'Breadcrumb' || (s === 'Breadcrumb / Item')) { const l = label(n) || ''; if (BREADCRUMB[l]) return click(BREADCRUMB[l]); }
+    if (s === 'Breadcrumb' || s === 'Breadcrumb / Item') { const t = l(); if (BREADCRUMB[t]) return click(BREADCRUMB[t]); }
 
     if (s === 'Button' || s === 'Link Button' || s === 'Chip') {
-      const l = label(n) || '';
-      if (/^Track order$/.test(l)) return click(s === 'Link Button' ? '/track' : '/track/on-the-way');
-      for (const [re, to] of BUTTONS) if (re.test(l)) return click(to);
-      if (s === 'Link Button' && inside(path, p => set(p) === 'Mega Menu')) return click(l === 'Serums & ampoules' ? '/serums' : '/serums');
+      const t = l();
+      if (inside(path, p => set(p) === 'Footer') && FOOTER[t]) return click(FOOTER[t]);
+      if (/^Track order$/.test(t)) return click(s === 'Link Button' ? '/track' : '/track/on-the-way');
+      if (/^Previous step$/.test(t)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); back(); } };
+      if (/^Next$/.test(t) && quizNext(route)) return click(quizNext(route)!);
+      for (const [r, re, to] of ON_ROUTE) if (r.test(route) && re.test(t)) return click(to);
+      for (const [re, to] of BUTTONS) if (re.test(t)) return click(to);
+      // shop by
+      if (s === 'Chip' && SHOP_BY[t]) return click(SHOP_BY[t]);
+      if (route.startsWith('/shop-by/skin-type') && SKIN.test(t)) return click('/shop-by/skin-type/results');
+      if (route.startsWith('/search/open') && s === 'Chip') return click('/search');
+      if (route.startsWith('/gifts') && s === 'Chip' && /^(For |All gifts|Under)/.test(t)) return click('/gifts/results');
+      if (route.startsWith('/chat') && s === 'Chip') return click('/chat/conversation');
+      // brand names and mega menu links
+      if (s === 'Link Button' && inside(path, p => set(p) === 'Brand Directory')) return click('/brands/cosrx');
+      if (s === 'Link Button' && inside(path, p => set(p) === 'Mega Menu')) return click(t === 'COSRX' ? '/brands/cosrx' : t === 'Skincare' ? '/skincare' : '/serums');
+      if (s === 'Link Button' && /^Search for/.test(t)) return click('/search');
     }
 
-    // product cards open the product page (their Add to bag button wins, handled above)
+    // cards and tiles
     if (s === 'Product Card') return click('/product');
+    if (s === 'Quick View') return undefined;
+    if (s === 'Blog Card') return click('/journal/article');
+    if (s === 'Order Card') return click('/account/orders/detail');
+    if (s === 'Gift Card') return click('/gifts/gift-card');
+    if (s === 'Search Suggestions') return click(route === '/search/typing' ? '/search' : '/search/typing');
+    if (s === 'Chat' && route === '/chat') return click('/chat/open');
+    if ((s === 'Option Card' || s === 'Image Tile' || s === 'Category Tile') && quizNext(route)) return click(quizNext(route)!);
     if (s === 'Category Tile') return { ...click(label(n) === 'Skincare' ? '/skincare' : '/serums'), className: 'cat-tile' }; /* hover: see site.css (Figma: On hover -> State=Hover, Smart animate 200 ms ease out) */
-    if (s === 'Image Tile' || s === 'Brand Tile' || s === 'Brand Card') return click('/serums');
+    if (s === 'Image Tile' && route.startsWith('/shop-by/concern')) return click('/shop-by/concern/results');
+    if (s === 'Brand Tile' || s === 'Brand Card') return click(route === '/brands' && /Egypt/.test(label(n) || '') ? '/brands/made-in-egypt' : '/brands/cosrx');
+    if (s === 'Image Tile') return click('/serums');
     if (s === 'Color Swatch' && route === '/product') return click('/product/shades');
-    if (s === 'Order Card') return click('/track/on-the-way');
 
     // sign in: the email field and the code cells move the flow forward
     if (route === '/sign-in' && (s === 'Input' || s.startsWith('Input'))) return click('/sign-in/code');
-    if (route === '/sign-in/code' && (s === 'OTP' || s.startsWith('OTP'))) return click('/account/orders');
+    if (route === '/sign-in/code' && (s === 'OTP' || s.startsWith('OTP'))) return click('/account');
+    if (route === '/gifts/balance' && s.startsWith('Input')) return undefined;
 
-    // overlays (mini bag, gift wrap, sold out): the dimmed page and close buttons go back
+    // overlays (mini bag, gift wrap, pop-ups): the dimmed page and close buttons go back
     if (n.n === 'Overlay' && path.length === 1) return { onClick: () => back() };
     if (s === 'Icon Button' && /Close/.test(JSON.stringify(n).slice(0, 400))) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); back(); } };
     return undefined;

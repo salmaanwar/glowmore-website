@@ -9,6 +9,11 @@ const loaders = import.meta.glob<{ default: SpecNode }>('./screens/*.json');
 const cache: Record<string, SpecNode> = {};
 // Screens designed as one browser window: they take the window height instead of the 1024 px artboard.
 const VIEWPORT: Record<string, number> = { 'signin': 700, 'signin-code': 700, 'minicart': 600, 'giftwrap': 600, 'product-soldout': 600 }; // min height each needs (design px)
+// Screens that move on by themselves: [next route, delay ms]
+const AUTO: Record<string, [string, number]> = {
+  '/gift-quiz/matching': ['/gift-quiz/result', 2500],
+  '/loading/home': ['/', 1500], '/loading/collection': ['/serums', 1500], '/loading/product': ['/product', 1500], '/loading/search': ['/search', 1500],
+};
 async function load(file: string) {
   if (cache[file]) return cache[file];
   const mod = await loaders[`./screens/${file}.json`]();
@@ -33,7 +38,8 @@ export default function App() {
   const [winH, setWinH] = useState(window.innerHeight);
 
   useEffect(() => { let on = true; load(file).then(s => on && setSpec(s)); setMega(null); window.scrollTo(0, 0); document.title = `${title} · Glowmore`; return () => { on = false; }; }, [file, title]);
-  useEffect(() => { const fit = () => { setScale(Math.min(1, window.innerWidth / 1440)); setWinH(window.innerHeight); }; fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
+  useEffect(() => { const to = AUTO[route]; if (!to) return; const t = window.setTimeout(() => nav(to[0], { replace: true }), to[1]); return () => window.clearTimeout(t); }, [route, nav]);
+  useEffect(() => { const fit = () => { setScale(Math.min(1, document.documentElement.clientWidth / 1440)); setWinH(window.innerHeight); }; fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
 
   const resolver = useMemo(() => makeResolver(
     to => nav(to),
