@@ -68,7 +68,7 @@ const BUTTONS: [RegExp, string][] = [
   [/^Invite friends/, '/account/refer'], [/^(Copy link|Share on WhatsApp)$/, '/account/refer/reward'], [/^Keep sharing$/, '/account/refer'],
   [/^Complete profile/, '/account/beauty-profile'], [/^Add my birthday/, '/account/profile'],
   // Glow Club + Elite
-  [/^Shop White Friday$/, '/offers/white-friday'], [/^Shop COSRX$/, '/brands/cosrx'], /* hero carousel slides */
+  [/^Shop (White|Black) Friday$/, '/offers/white-friday'], [/^Shop COSRX$/, '/brands/cosrx'], /* hero carousel slides */
   [/^View Elite$/, '/elite'], /* Glow Club: Want even more? Go Elite */
   [/^Join Glow Club$/, '/sign-in'], [/^Join now/, '/glow-club'], [/^(See my points|Open my Glow Club|See all rewards)/, '/account/glow-club'],
   [/^How points work$/, '/help/glow-club'], [/^See all tiers and benefits$/, '/glow-club'],
