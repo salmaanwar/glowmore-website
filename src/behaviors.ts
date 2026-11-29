@@ -178,7 +178,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     if (s === 'Search Suggestions') return click(route === '/search/typing' ? '/search' : '/search/typing');
     if (s === 'Chat' && route === '/chat') return click('/chat/open');
     if ((s === 'Option Card' || s === 'Image Tile' || s === 'Category Tile') && quizNext(route)) return click(quizNext(route)!);
-    if (s === 'Category Tile') return { ...click(label(n) === 'Skincare' ? '/skincare' : '/serums'), className: 'cat-tile' }; /* hover: see site.css (Figma: On hover -> State=Hover, Smart animate 200 ms ease out) */
+    if (s === 'Category Tile') return { ...click('/skincare'), className: 'cat-tile' }; /* every Shop by category sticker opens the collection template (user) */ /* hover: see site.css (Figma: On hover -> State=Hover, Smart animate 200 ms ease out) */
     if (s === 'Image Tile' && route.startsWith('/shop-by/concern')) return click('/shop-by/concern/results');
     if (s === 'Brand Tile' || s === 'Brand Card') return click(route === '/brands' && /Egypt/.test(label(n) || '') ? '/brands/made-in-egypt' : '/brands/cosrx');
     if (s === 'Image Tile') return click('/serums');
