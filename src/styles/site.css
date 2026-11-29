@@ -25,3 +25,5 @@ img { user-select: none; }
 
 /* Product Stack cards move between slots like Figma Smart animate */
 .stack-card { transition: transform 350ms ease-out; }
+
+.popup-close { cursor: pointer; }

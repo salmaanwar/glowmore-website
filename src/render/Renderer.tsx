@@ -27,7 +27,9 @@ const colour = (p: Paint) => {
   // token when Figma showed its Light value; the exact colour when the frame used another mode (e.g. the Teal footer)
   const sameAsLight = p.c && VARS[p.c] && p.h && VALS[p.c] && VALS[p.c].slice(0, 7) === p.h.toUpperCase();
   const base = sameAsLight ? `var(${VARS[p.c!]}, ${p.h})` : p.h || 'transparent';
-  return p.o !== undefined && p.o < 1 ? `color-mix(in srgb, ${base} ${Math.round(p.o * 100)}%, transparent)` : base;
+  /* a paint bound to an alpha token stores that alpha as its opacity in Figma: apply it once (the token already has it) */
+  const tokenAlpha = sameAsLight && VALS[p.c!].length > 7;
+  return p.o !== undefined && p.o < 1 && !tokenAlpha ? `color-mix(in srgb, ${base} ${Math.round(p.o * 100)}%, transparent)` : base;
 };
 export const imgUrl = (hash: string) => `${BASE}img/${IMGS[hash] || hash + '.png'}`;
 const gradientDir = (tr?: number[][]) => {

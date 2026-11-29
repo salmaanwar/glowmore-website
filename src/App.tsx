@@ -20,6 +20,15 @@ async function load(file: string) {
   return (cache[file] = mod.default);
 }
 
+// Pop-ups drawn in Figma as overlays on the homepage: the cookie banner (first visit, any page), Cookie settings,
+// and the newsletter pop-up (once per visit on the homepage, after the cookie choice). Choices are remembered.
+type Popup = 'cookie' | 'settings' | 'news' | null;
+const POPUP_SRC: Record<string, [string, string]> = { cookie: ['cookie-banner', 'Cookie Banner'], settings: ['cookie-settings', 'Overlay'], news: ['newsletter-popup', 'Overlay'] };
+const store = { get: (s: Storage | null, k: string) => { try { return s ? s.getItem(k) : null; } catch { return null; } }, set: (s: Storage | null, k: string) => { try { if (s) s.setItem(k, '1'); } catch { /* private mode */ } } };
+const local = (() => { try { return window.localStorage; } catch { return null; } })();
+const session = (() => { try { return window.sessionStorage; } catch { return null; } })();
+const POPUP_ROUTES = ['/cookies', '/cookies/settings', '/newsletter'];
+
 // The mega menu panel inside a "Home - Mega menu (…)" screen.
 const findMega = (n: SpecNode): SpecNode | null => {
   if ((n.c || '').startsWith('Mega Menu')) return n;
@@ -37,6 +46,19 @@ export default function App() {
   const [megaFile, setMegaFile] = useState<string | null>(null); /* the open mega menu: opens and closes on click only */
   const closeMega = () => { setMega(null); setMegaFile(null); };
   useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") closeMega(); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
+  const [popup, setPopup] = useState<Popup>(null);
+  const [layers, setLayers] = useState<Record<string, SpecNode>>({});
+  const [cookiesDone, setCookiesDone] = useState(!!store.get(local, 'gm-cookies'));
+  useEffect(() => { Promise.all(Object.entries(POPUP_SRC).map(async ([k, [f, name]]) => { const s = await load(f); const n = (s.k || []).find(c => c.n === name); return [k, n] as const; })).then(list => setLayers(Object.fromEntries(list.filter(([, n]) => n) as [string, SpecNode][]))); }, []);
+  useEffect(() => { if (!cookiesDone && !POPUP_ROUTES.includes(route)) setPopup(p => p || 'cookie'); }, [cookiesDone, route]);
+  useEffect(() => { setPopup(p => (p === 'news' ? null : p)); }, [route]); /* the newsletter pop-up belongs to the page it opened on */
+  useEffect(() => { if (!cookiesDone || popup || route !== '/' || store.get(session, 'gm-news')) return; const t = window.setTimeout(() => { store.set(session, 'gm-news'); setPopup('news'); }, 5000); return () => window.clearTimeout(t); }, [cookiesDone, popup, route]);
+  const ui = useMemo(() => ({
+    popup,
+    close: () => setPopup(null),
+    open: (k: Popup) => setPopup(k),
+    decideCookies: () => { store.set(local, 'gm-cookies'); setCookiesDone(true); setPopup(null); },
+  }), [popup]);
   const [scale, setScale] = useState(1);
   const [winH, setWinH] = useState(window.innerHeight);
 
@@ -49,7 +71,8 @@ export default function App() {
     () => (window.history.length > 1 ? nav(-1) : nav('/')),
     f => { if (!f || f === megaFile) return closeMega(); setMegaFile(f); load(f).then(s => setMega(findMega(s))); },
     route,
-  ), [nav, route, megaFile]);
+    ui,
+  ), [nav, route, megaFile, ui]);
 
   // the mega menu opens under the top bar of the current screen
   const menuTop = useMemo(() => { if (!spec?.k) return 0; let y = 0; for (const k of spec.k) { y += k.h; if ((k.c || '').startsWith('Top Bar')) return y; } return 0; }, [spec]);
@@ -66,6 +89,19 @@ export default function App() {
           <div className="mega" style={{ top: menuTop }}>
             <Node n={{ ...mega, abs: undefined }} dir={null} path={[]} />
             <div className="mega-scrim" onClick={closeMega} />
+          </div>
+        )}
+        {popup && layers[popup] && (
+          <div className="popup-layer" style={{ position: 'fixed', left: 0, top: 0, width: 1440, height: winH / scale, zIndex: 100, pointerEvents: popup === 'cookie' ? 'none' : undefined }}>
+            {popup === 'cookie' ? (
+              <div style={{ position: 'absolute', left: layers.cookie.x, top: winH / scale - (1024 - (layers.cookie.y || 0)), pointerEvents: 'auto' }}>
+                <Node n={{ ...layers.cookie, abs: undefined, x: 0, y: 0 }} dir={null} path={[]} />
+              </div>
+            ) : (
+              <ViewportCtx.Provider value={{ H: 1024, vh: winH / scale }}>
+                <Node n={{ ...layers[popup], abs: undefined, x: 0, y: 0 }} dir={null} path={[]} />
+              </ViewportCtx.Provider>
+            )}
           </div>
         )}
       </div>

@@ -117,11 +117,25 @@ const quizNext = (route: string) => {
   return null;
 };
 
-export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string) {
+export interface PopupUi { popup: string | null; close: () => void; open: (k: 'cookie' | 'settings' | 'news') => void; decideCookies: () => void }
+export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string, ui?: PopupUi) {
   return (n: SpecNode, path: SpecNode[]): Behavior | undefined => {
     const s = set(n);
     const click = (to: string) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); go(to); } });
     const l = () => (label(n) || '').trim();
+
+    // pop-ups shown over the page (cookie banner, Cookie settings, newsletter)
+    if (ui && ui.popup) {
+      const act = (f: () => void) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); f(); } });
+      if (n.n === 'Overlay' && path.length === 0) return { onClick: (e: React.MouseEvent) => { if (e.target === e.currentTarget) (ui.popup === 'settings' ? ui.decideCookies : ui.close)(); } };
+      if (s === 'Button' || s === 'Link Button') {
+        const t = l();
+        if (/^(Accept all|Decline|Save my choices)$/.test(t)) return act(ui.decideCookies);
+        if (/^Manage preferences$/.test(t)) return act(() => ui.open('settings'));
+        if (/^Get my 10% code/.test(t)) return act(ui.close);
+      }
+      if (n.n === 'Close' || (s === 'Icon Button' && /Close/.test(JSON.stringify(n).slice(0, 400)))) return { ...act(ui.popup === 'settings' ? () => ui.open('cookie') : ui.close), className: 'popup-close' };
+    }
 
     // Glowmore picks: the Product Stack works like the Figma prototype (arrows and swipe move the cards)
     if (s === 'Product Stack') return { render: React.createElement(ProductStack, { n, path }) };
