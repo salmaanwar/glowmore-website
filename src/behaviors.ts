@@ -48,6 +48,7 @@ const BUTTONS: [RegExp, string][] = [
   [/^(Shop now|Continue shopping|Keep shopping|See trending items|Start shopping|Back to home|Shop with my balance)/, '/'],
   [/^(Shop skincare|Shop all skincare)$/, '/skincare'],
   [/^(Shop all deals|View all offers|All offers|Shop all offers)$/, '/offers'], [/^Shop the sale$/, '/offers/white-friday'],
+  [/^Shop all makeup$/, '/makeup'], [/^Shop all hair$/, '/hair'], [/^Shop all body & wellbeing$/, '/body'], [/^Shop all fragrance$/, '/fragrance'],
   [/^(Browse all products|Browse|Shop the edit|Shop K-Beauty|Shop bestsellers|Shop the deal|Shop beauty kits|View all|Shop all.*)$/, '/serums'],
   [/^Shop the bundle$/, '/product/bundle'], [/^(View details|View product|Back to the product)$/, '/product'],
   [/^See all .* reviews$/, '/product/reviews'], [/^Notify me$/, '/product/notify-me'],
@@ -88,6 +89,7 @@ const FOOTER: Record<string, string> = {
 // Top navigation item -> page (hover still opens its mega menu)
 const NAV: Record<string, string> = { 'Offers': '/offers', 'Skincare': '/skincare', 'Brands': '/brands', 'Gifts & Sets': '/gifts', 'Shop by': '/shop-by/concern' };
 const BREADCRUMB: Record<string, string> = {
+  'Makeup': '/makeup', 'Hair': '/hair', 'Body & Wellbeing': '/body', 'Fragrance': '/fragrance',
   'Home': '/', 'Skincare': '/skincare', 'Serums & ampoules': '/serums', 'Bag': '/bag', 'Details': '/checkout', 'Payment': '/checkout/payment',
   'Brands': '/brands', 'Gifts': '/gifts', 'Offers': '/offers', 'Help centre': '/help', 'The Glow Journal': '/journal', 'Journal': '/journal',
   'My account': '/account', 'Account': '/account', 'Orders': '/account/orders', 'Glow Club': '/glow-club', 'GlowMore Elite': '/elite', 'Shop by': '/shop-by/concern',
@@ -97,6 +99,7 @@ const ACCOUNT_NAV: Record<string, string> = {
   'My reviews': '/account/reviews', 'Wishlist': '/account/wishlist', 'Gift cards & credit': '/account/gift-cards', 'My Elite': '/account/elite',
   'Referrals': '/account/refer', 'Addresses': '/account/addresses', 'Beauty profile': '/account/beauty-profile',
 };
+const CATEGORY_PAGE: Record<string, string> = { Skincare: "/skincare", Makeup: "/makeup", Hair: "/hair", Fragrance: "/fragrance", Body: "/body", "Body & Wellbeing": "/body" };
 const SHOP_BY: Record<string, string> = { 'Concern': '/shop-by/concern', 'Skin type': '/shop-by/skin-type', 'Budget': '/shop-by/budget' };
 const SKIN = /^(Dry|Oily|Combination|Normal|Sensitive)$|^Shop (dry|oily|combination|normal|sensitive) skin$/;
 
@@ -178,7 +181,10 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     if (s === 'Search Suggestions') return click(route === '/search/typing' ? '/search' : '/search/typing');
     if (s === 'Chat' && route === '/chat') return click('/chat/open');
     if ((s === 'Option Card' || s === 'Image Tile' || s === 'Category Tile') && quizNext(route)) return click(quizNext(route)!);
-    if (s === 'Category Tile') return { ...click('/skincare'), className: 'cat-tile' }; /* every Shop by category sticker opens the collection template (user) */ /* hover: see site.css (Figma: On hover -> State=Hover, Smart animate 200 ms ease out) */
+    if (s === 'Category Tile') { /* Home 'Shop by category': each sticker opens its category page (user); stickers on the category pages open the product listing */
+      const home = inside(path, p => p.n === 'Shop by category');
+      return { ...click(home ? (CATEGORY_PAGE[label(n) || ''] || '/skincare') : '/serums'), className: 'cat-tile' };
+    } /* hover: see site.css (Figma: On hover -> State=Hover, Smart animate 200 ms ease out) */
     if (s === 'Image Tile' && route.startsWith('/shop-by/concern')) return click('/shop-by/concern/results');
     if (s === 'Brand Tile' || s === 'Brand Card') return click(route === '/brands' && /Egypt/.test(label(n) || '') ? '/brands/made-in-egypt' : '/brands/cosrx');
     if (s === 'Image Tile') return click('/serums');

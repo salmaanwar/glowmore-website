@@ -2,6 +2,10 @@
 export const ROUTES: Record<string, { file: string; title: string }> = {
   "/": { file: "home", title: "Home" }, // 7:70
   "/skincare": { file: "skincare", title: "Skincare" }, // 30:8464
+  "/makeup": { file: "cat-makeup", title: "Makeup" }, // 221:179533 (section Category pages)
+  "/hair": { file: "cat-hair", title: "Hair" }, // 221:179588
+  "/body": { file: "cat-body", title: "Body & Wellbeing" }, // 221:179643
+  "/fragrance": { file: "cat-fragrance", title: "Fragrance" }, // 221:179698
   "/serums": { file: "serums", title: "Serums & ampoules" }, // 30:9737
   "/serums/no-results": { file: "serums-empty", title: "No results" }, // 30:12399
   "/serums/quick-view": { file: "serums-quickview", title: "Quick view" }, // 183:185431
