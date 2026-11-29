@@ -164,6 +164,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       const t = l();
       if (inside(path, p => set(p) === 'Footer') && FOOTER[t]) return click(FOOTER[t]);
       if (/^Track order$/.test(t)) return click(s === 'Link Button' ? '/track' : '/track/on-the-way');
+      if (/^View all$/.test(t) && inside(path, p => /Glow Journal/.test(p.n))) return click('/journal'); /* homepage: From the Glow Journal */
       if (s === 'Button' && /^Shop all /.test(t) && inside(path, p => set(p) === 'Hero Banner')) return click('/serums'); /* category page heroes open the product listing */
       if (/^Previous step$/.test(t)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); back(); } };
       if (/^Next$/.test(t) && quizNext(route)) return click(quizNext(route)!);
