@@ -142,7 +142,7 @@ export function Node({ n, dir, path }: { n: SpecNode; dir: 'r' | 'c' | null; pat
 
   if (n.t === 'T') return <TextNode n={n} style={style} b={b} />;
   /* vector art: Figma crops SVG exports to what is visible on the screen, so use the file's own size */
-  if (n.t === 'G') return <img src={`${BASE}gfx/${n.g}.svg`} alt="" draggable={false} style={{ ...style, display: 'block', width: 'auto', height: 'auto', maxWidth: 'none' }} data-name={n.n} {...events} className={b?.className} />;
+  if (n.t === 'G') return <img src={`${BASE}gfx/${n.g}.svg`} alt="" draggable={false} style={{ ...style, display: 'block', width: 'auto', height: 'auto', maxWidth: 'none', translate: n.ro ? `${n.ro[0]}px ${n.ro[1]}px` : undefined }} data-name={n.n} {...events} className={b?.className} />;
 
   Object.assign(style, backgrounds(n.f, n.w, n.h));
   const sh = shadows(n); if (sh) style.boxShadow = sh;

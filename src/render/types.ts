@@ -26,6 +26,7 @@ export interface SpecNode {
   sz?: string; grow?: 1; st?: 1; minW?: number; maxW?: number;
   c?: string;   // main component "Set / Variant"
   g?: string;   // vector art file in /gfx
+  ro?: [number, number]; // where the exported SVG starts relative to the shape (shadows / strokes reach past it)
   f?: Paint[]; b?: Paint[]; bw?: number | number[]; ba?: string; dash?: 1;
   r?: number | number[] | [string, number];
   fx?: string; fxr?: Effect[];

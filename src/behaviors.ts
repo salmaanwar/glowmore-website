@@ -1,6 +1,7 @@
 // What each designed element does on the live site. Matched by DS component and its visible label,
 // so the screens stay exactly as exported from Figma and only gain links and actions.
-import type React from 'react';
+import React from 'react';
+import { ProductStack } from './render/ProductStack';
 import type { SpecNode } from './render/types';
 import type { Behavior } from './render/Renderer';
 import { MEGA } from './routes';
@@ -121,6 +122,9 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     const s = set(n);
     const click = (to: string) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); go(to); } });
     const l = () => (label(n) || '').trim();
+
+    // Glowmore picks: the Product Stack works like the Figma prototype (arrows and swipe move the cards)
+    if (s === 'Product Stack') return { render: React.createElement(ProductStack, { n, path }) };
 
     // Glowmore logo -> home: every wordmark, and any logo in a header, footer or drawer (not the bank "Payment Logo")
     if (s === 'Logo' && (/Type=Word/.test(n.c || '') || inside(path, p => /Top Bar|Header|Footer|Drawer/.test(p.c || p.n))))

@@ -22,3 +22,6 @@ img { user-select: none; }
 
 /* Glowmore logo: back to the home page */
 .logo-home { cursor: pointer; }
+
+/* Product Stack cards move between slots like Figma Smart animate */
+.stack-card { transition: transform 350ms ease-out; }

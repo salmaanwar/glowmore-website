@@ -1,24 +1,24 @@
 <svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_dd_218_112419)">
+<g filter="url(#filter0_dd_222_66278)">
 <path d="M5 21C5 9.95431 13.9543 1 25 1C36.0457 1 45 9.95431 45 21C45 32.0457 36.0457 41 25 41C13.9543 41 5 32.0457 5 21Z" fill="white"/>
 <path d="M25.74 11.0199C27.411 11.1453 29.0237 11.6886 30.43 12.5999C35.99 16.2099 36.55 24.1699 31.54 28.5299C30.6565 29.3005 29.6445 29.9098 28.55 30.3299C27.1791 30.8481 25.7118 31.0617 24.25 30.9559C22.579 30.8305 20.9663 30.2872 19.56 29.3759C13.992 25.7699 13.431 17.8099 18.43 13.4499C19.3135 12.6793 20.3255 12.07 21.42 11.6499C22.7909 11.1317 24.2582 10.9181 25.72 11.0239M23.56 22.3239L21.46 20.2099C20.975 19.7859 20.23 19.8289 19.89 20.4229C19.659 20.8229 19.758 21.2829 20.053 21.6229L22.873 24.4429C23.21 24.7329 23.668 24.8329 24.073 24.6059L24.286 24.4429L29.936 18.7929C30.231 18.4549 30.326 17.9979 30.096 17.5929C29.757 16.9999 29.006 16.9559 28.526 17.3799L23.56 22.3239Z" fill="#1D766D"/>
 </g>
 <defs>
-<filter id="filter0_dd_218_112419" x="0" y="0" width="50" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_dd_222_66278" x="0" y="0" width="50" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_218_112419"/>
+<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_222_66278"/>
 <feOffset dy="4"/>
 <feGaussianBlur stdDeviation="3"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_218_112419"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_222_66278"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_218_112419"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_222_66278"/>
 <feOffset dy="2"/>
 <feGaussianBlur stdDeviation="2"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="effect1_dropShadow_218_112419" result="effect2_dropShadow_218_112419"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_218_112419" result="shape"/>
+<feBlend mode="normal" in2="effect1_dropShadow_222_66278" result="effect2_dropShadow_222_66278"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_222_66278" result="shape"/>
 </filter>
 </defs>
 </svg>
