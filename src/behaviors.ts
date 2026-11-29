@@ -115,8 +115,9 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     const click = (to: string) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); go(to); } });
     const l = () => (label(n) || '').trim();
 
-    // logo -> home
-    if (s === 'Logo' && inside(path, p => /Top Bar|Header/.test(p.c || p.n))) return click('/');
+    // Glowmore logo -> home: every wordmark, and any logo in a header, footer or drawer (not the bank "Payment Logo")
+    if (s === 'Logo' && (/Type=Word/.test(n.c || '') || inside(path, p => /Top Bar|Header|Footer|Drawer/.test(p.c || p.n))))
+      return { ...click('/'), className: 'logo-home' };
 
     // easter eggs
     if (s === 'Hidden Sparkle') return click(route === '/sparkle' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');

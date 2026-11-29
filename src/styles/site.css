@@ -19,3 +19,6 @@ img { user-select: none; }
 .cat-tile [data-name="Circle"], .cat-tile [data-name="Icon"] { transition: transform 200ms ease-out; transform-origin: 50% 50%; }
 .cat-tile:hover [data-name="Circle"], .cat-tile:hover [data-name="Icon"] { transform: rotate(-15deg); }
 .cat-tile:hover [data-name="Label"] { font-weight: 700 !important; }
+
+/* Glowmore logo: back to the home page */
+.logo-home { cursor: pointer; }
