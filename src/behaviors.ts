@@ -15,6 +15,8 @@ const inside = (path: SpecNode[], test: (p: SpecNode) => boolean) => path.some(t
 
 // Screen-specific labels first: [route test, label, target]
 const ON_ROUTE: [RegExp, RegExp, string][] = [
+  // homepage: Join Glow Club opens the Glow Club page (user)
+  [/^\/$/, /^Join Glow Club$/, '/glow-club'],
   // gift quiz
   [/^\/gift-quiz\/6/, /^(Next|Show my match)/, '/gift-quiz/matching'],
   [/^\/gift-quiz\/result/, /^Retake the quiz/, '/gift-quiz'],
