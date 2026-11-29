@@ -65,6 +65,7 @@ const BUTTONS: [RegExp, string][] = [
   [/^Invite friends/, '/account/refer'], [/^(Copy link|Share on WhatsApp)$/, '/account/refer/reward'], [/^Keep sharing$/, '/account/refer'],
   [/^Complete profile/, '/account/beauty-profile'], [/^Add my birthday/, '/account/profile'],
   // Glow Club + Elite
+  [/^View Elite$/, '/elite'], /* Glow Club: Want even more? Go Elite */
   [/^Join Glow Club$/, '/sign-in'], [/^Join now/, '/glow-club'], [/^(See my points|Open my Glow Club|See all rewards)/, '/account/glow-club'],
   [/^How points work$/, '/help/glow-club'], [/^See all tiers and benefits$/, '/glow-club'],
   [/^(Join Elite|See plans|Join Elite to buy)/, '/elite/plan'], [/^Join to save$/, '/elite'], [/^About Elite$/, '/elite'],
