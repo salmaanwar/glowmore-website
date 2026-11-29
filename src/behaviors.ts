@@ -3,6 +3,7 @@
 import React from 'react';
 import { ProductStack } from './render/ProductStack';
 import { AnnouncementRotator } from './render/AnnouncementRotator';
+import { HeroCarousel } from './render/HeroCarousel';
 import type { SpecNode } from './render/types';
 import type { Behavior } from './render/Renderer';
 import { MEGA } from './routes';
@@ -67,6 +68,7 @@ const BUTTONS: [RegExp, string][] = [
   [/^Invite friends/, '/account/refer'], [/^(Copy link|Share on WhatsApp)$/, '/account/refer/reward'], [/^Keep sharing$/, '/account/refer'],
   [/^Complete profile/, '/account/beauty-profile'], [/^Add my birthday/, '/account/profile'],
   // Glow Club + Elite
+  [/^Shop White Friday$/, '/offers/white-friday'], [/^Shop COSRX$/, '/brands/cosrx'], /* hero carousel slides */
   [/^View Elite$/, '/elite'], /* Glow Club: Want even more? Go Elite */
   [/^Join Glow Club$/, '/sign-in'], [/^Join now/, '/glow-club'], [/^(See my points|Open my Glow Club|See all rewards)/, '/account/glow-club'],
   [/^How points work$/, '/help/glow-club'], [/^See all tiers and benefits$/, '/glow-club'],
@@ -157,6 +159,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
 
     // Glowmore picks: the Product Stack works like the Figma prototype (arrows and swipe move the cards)
     if (s === 'Announcement Rotator' && !inside(path, p => set(p) === 'Announcement Rotator')) return { render: React.createElement(AnnouncementRotator, { n, path }) };
+    if (s === 'Hero Carousel' && !inside(path, p => set(p) === 'Hero Carousel')) return { render: React.createElement(HeroCarousel, { n, path }) };
     if (s === 'Product Stack') return { render: React.createElement(ProductStack, { n, path }) };
 
     // Glowmore logo -> home: every wordmark, and any logo in a header, footer or drawer (not the bank "Payment Logo")

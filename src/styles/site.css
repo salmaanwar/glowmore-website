@@ -32,3 +32,7 @@ img { user-select: none; }
 
 /* Announcement Rotator messages fade like the Figma Dissolve */
 .ann-slide { transition: opacity 300ms ease-out; }
+
+/* Hero Carousel: Dissolve between slides like the Figma prototype */
+.hero-slide { transition: opacity 400ms ease-out; }
+.hero-control { cursor: pointer; }
