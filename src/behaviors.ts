@@ -118,6 +118,15 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     // Glowmore logo -> home: every wordmark, and any logo in a header, footer or drawer (not the bank "Payment Logo")
     if (s === 'Logo' && (/Type=Word/.test(n.c || '') || inside(path, p => /Top Bar|Header|Footer|Drawer/.test(p.c || p.n))))
       return { ...click('/'), className: 'logo-home' };
+    // checkout top bars: Figma exported the logo group as one graphic ('Left'), or the whole bar as one graphic
+    if (n.t === 'G' && n.n === 'Left' && inside(path, p => set(p) === 'Top Bar')) return { ...click('/'), className: 'logo-home' };
+    if (n.t === 'G' && set(n) === 'Top Bar') return {
+      onClick: (e: React.MouseEvent) => {
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * n.w; /* design px: the logo sits at 64..194 */
+        if (x >= 56 && x <= 202) { e.stopPropagation(); go('/'); }
+      },
+    };
 
     // easter eggs
     if (s === 'Hidden Sparkle') return click(route === '/sparkle' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
