@@ -39,3 +39,21 @@ img { user-select: none; }
 /* search field on the search screens (SearchField): placeholder in color/text/placeholder, no browser clear button */
 .search-field::placeholder { color: var(--color-text-placeholder); opacity: 1; }
 .search-field::-webkit-search-cancel-button { display: none; }
+/* wishlist heart on product cards (WishlistHeart): pop + sparkle burst on save, squish on remove */
+.wl-heart { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 9999px; -webkit-tap-highlight-color: transparent; }
+.wl-heart:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-icon-brand)); outline-offset: 2px; }
+.wl-heart img { display: block; width: 100%; height: 100%; transition: transform 150ms ease-out; }
+.wl-heart:hover img { transform: scale(1.12); }
+.wl-heart:active img { transform: scale(0.88); }
+.wl-heart img.wl-pop { animation: wl-pop 520ms cubic-bezier(.17,.89,.32,1.28); }
+.wl-heart img.wl-squish { animation: wl-squish 300ms ease-out; }
+@keyframes wl-pop { 0% { transform: scale(.6) rotate(-12deg); } 45% { transform: scale(1.38) rotate(8deg); } 70% { transform: scale(.92) rotate(-4deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes wl-squish { 0% { transform: scale(1); } 40% { transform: scale(1.15, .75); } 100% { transform: scale(1); } }
+.wl-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.wl-ring { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--color-icon-promo); opacity: 0; animation: wl-ring 450ms ease-out forwards; }
+@keyframes wl-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+.wl-p { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; opacity: 0; animation: wl-fly 600ms cubic-bezier(.2,.7,.3,1) forwards; }
+.wl-p-heart { background: var(--color-icon-promo); clip-path: path('M4 7.2 C1.2 5.3 0 4 0 2.4 C0 1 1 0 2.2 0 C3 0 3.6 .4 4 1 C4.4 .4 5 0 5.8 0 C7 0 8 1 8 2.4 C8 4 6.8 5.3 4 7.2 Z'); }
+.wl-p-spark { background: var(--color-icon-brand); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+@keyframes wl-fly { 0% { transform: translate(0,0) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(25deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wl-heart img.wl-pop, .wl-heart img.wl-squish { animation: none; } .wl-burst { display: none; } }

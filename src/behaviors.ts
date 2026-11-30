@@ -4,6 +4,7 @@ import React from 'react';
 import { ProductStack } from './render/ProductStack';
 import { AnnouncementRotator } from './render/AnnouncementRotator';
 import { HeroCarousel } from './render/HeroCarousel';
+import { WishlistHeart } from './render/WishlistHeart';
 import { SearchField, SEARCH_ROUTES, openedFrom, closeSearch } from './render/SearchField';
 import { TEXT } from './render/Renderer';
 import type { SpecNode } from './render/types';
@@ -183,6 +184,14 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
 
     // search: a click outside the open search (the scrim) closes it and returns to the page it was opened from
     if (n.n === 'Scrim' && path.length === 1 && SEARCH_ROUTES.includes(route)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); closeSearch(go); } };
+    // wishlist heart on every product card: a toggle with a micro interaction (WishlistHeart)
+    if ((n.n === 'Wishlist' || n.n === 'Wishlist Saved') && n.t === 'G') {
+      const card = [...path].reverse().find(p => set(p) === 'Product Card');
+      if (card) {
+        const name = (function find(m: SpecNode): string | null { if (m.t === 'T' && m.n === 'Name') return m.txt || null; for (const k of m.k || []) { const r = find(k); if (r) return r; } return null; })(card) || label(card) || 'product';
+        return { render: React.createElement(WishlistHeart, { product: name, initial: n.n === 'Wishlist Saved' }) };
+      }
+    }
     // footer legal row: 'Cookie settings' became 'Help centre' in the DS Footer (2026-11-30); screens exported before that still say Cookie settings
     if (n.t === 'T' && n.txt === 'Cookie settings' && inside(path, p => set(p) === 'Footer')) return { text: 'Help centre' };
     if (s === 'Link Button' && n.n === 'Link-Cookies' && inside(path, p => set(p) === 'Footer')) return click('/help');
