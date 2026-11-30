@@ -16,7 +16,12 @@ const write = (m: Record<string, 1 | 0>) => { try { window.localStorage.setItem(
 // 8 particles around the heart: alternating mini hearts and sparkles
 const PARTS = Array.from({ length: 8 }, (_, i) => ({ a: (i / 8) * Math.PI * 2 - Math.PI / 2, heart: i % 2 === 0 }));
 
-export function WishlistHeart({ product, initial }: { product: string; initial: boolean }) {
+/** Same product on a card ('… Serum') and on its page ('… Serum 50 ml'): the size is not part of the key. */
+const keyOf = (name: string) => name.replace(/\s+\d+(?:[.,]\d+)?\s?(?:ml|g|oz)$/i, '').trim();
+
+export function WishlistHeart({ product: name, initial, outline = OUTLINE, filled = FILLED }: { product: string; initial: boolean; outline?: string; filled?: string }) {
+  const product = keyOf(name);
+  const reach = outline === OUTLINE ? 22 : 36; /* burst distance: card heart 32 px, product page button 48 px */
   const [saved, setSaved] = useState(() => { const v = read()[product]; return v === undefined ? initial : v === 1; });
   const [anim, setAnim] = useState<'pop' | 'squish' | null>(null);
   const [burst, setBurst] = useState(0);
@@ -39,11 +44,11 @@ export function WishlistHeart({ product, initial }: { product: string; initial: 
       type="button"
       className="wl-heart"
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${product} from wishlist` : `Add ${product} to wishlist`}
+      aria-label={saved ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
       onClick={toggle}
     >
       <img
-        src={`${BASE}gfx/${saved ? FILLED : OUTLINE}.svg`}
+        src={`${BASE}gfx/${saved ? filled : outline}.svg`}
         alt=""
         draggable={false}
         className={anim ? `wl-${anim}` : undefined}
@@ -54,7 +59,7 @@ export function WishlistHeart({ product, initial }: { product: string; initial: 
           <span className="wl-ring" />
           {PARTS.map((p, i) => (
             <span key={i} className={p.heart ? 'wl-p wl-p-heart' : 'wl-p wl-p-spark'}
-              style={{ '--dx': `${Math.cos(p.a) * 22}px`, '--dy': `${Math.sin(p.a) * 22}px`, animationDelay: `${(i % 2) * 40}ms` } as React.CSSProperties} />
+              style={{ '--dx': `${Math.cos(p.a) * reach}px`, '--dy': `${Math.sin(p.a) * reach}px`, animationDelay: `${(i % 2) * 40}ms` } as React.CSSProperties} />
           ))}
         </span>
       )}

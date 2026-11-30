@@ -191,6 +191,11 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
         const name = (function find(m: SpecNode): string | null { if (m.t === 'T' && m.n === 'Name') return m.txt || null; for (const k of m.k || []) { const r = find(k); if (r) return r; } return null; })(card) || label(card) || 'product';
         return { render: React.createElement(WishlistHeart, { product: name, initial: n.n === 'Wishlist Saved' }) };
       }
+      const box = [...path].reverse().find(p => p.n === 'Buy box'); /* product page: the Secondary heart button next to Add to bag */
+      if (box && n.n === 'Wishlist') {
+        const name = (function find(m: SpecNode): string | null { if (m.t === 'T' && m.n === 'Name') return m.txt || null; for (const k of m.k || []) { const r = find(k); if (r) return r; } return null; })(box) || 'product';
+        return { render: React.createElement(WishlistHeart, { product: name, initial: false, outline: n.g, filled: `${n.g}-saved` }) };
+      }
     }
     // footer legal row: 'Cookie settings' became 'Help centre' in the DS Footer (2026-11-30); screens exported before that still say Cookie settings
     if (n.t === 'T' && n.txt === 'Cookie settings' && inside(path, p => set(p) === 'Footer')) return { text: 'Help centre' };
