@@ -94,7 +94,7 @@ const FOOTER: Record<string, string> = {
   'Delivery': '/help/delivery', 'Shipping': '/help/delivery', 'Returns': '/help/returns', 'Refund policy': '/help/returns', 'Warranty': '/help/warranty',
   'Payment methods': '/help/payment-methods', 'Track order': '/track', 'Contact us': '/help/contact', 'Our story': '/about', 'Careers': '/about',
   'The Glow Journal': '/journal', 'Glow points': '/glow-club', 'Privacy policy': '/help/privacy', 'Terms & conditions': '/help/terms',
-  'Terms of service': '/help/terms', 'Cookie settings': '/cookies/settings', 'Skincare': '/skincare', 'Makeup': '/serums', 'Hair': '/serums', 'Offers': '/offers',
+  'Terms of service': '/help/terms', 'Cookie settings': '/cookies/settings', 'Help centre': '/help', 'Skincare': '/skincare', 'Makeup': '/serums', 'Hair': '/serums', 'Offers': '/offers',
 };
 // Top navigation item -> page (hover still opens its mega menu)
 const NAV: Record<string, string> = { 'Offers': '/offers', 'Skincare': '/skincare', 'Brands': '/brands', 'Gifts & Sets': '/gifts', 'Shop by': '/shop-by/concern' };
@@ -183,6 +183,9 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
 
     // search: a click outside the open search (the scrim) closes it and returns to the page it was opened from
     if (n.n === 'Scrim' && path.length === 1 && SEARCH_ROUTES.includes(route)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); closeSearch(go); } };
+    // footer legal row: 'Cookie settings' became 'Help centre' in the DS Footer (2026-11-30); screens exported before that still say Cookie settings
+    if (n.t === 'T' && n.txt === 'Cookie settings' && inside(path, p => set(p) === 'Footer')) return { text: 'Help centre' };
+    if (s === 'Link Button' && n.n === 'Link-Cookies' && inside(path, p => set(p) === 'Footer')) return click('/help');
     // easter eggs
     if (s === 'Hidden Sparkle') return click(route === '/sparkle' || route === '/serums' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
     if (s === 'Feature Item' && (route === '/help' || route === '/secret/help') && inside(path, p => p.n === 'Topic grid')) { /* help centre topics open their help page */
