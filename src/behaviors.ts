@@ -95,7 +95,7 @@ const BUTTONS: [RegExp, string][] = [
 const FOOTER: Record<string, string> = {
   'Delivery': '/help/delivery', 'Shipping': '/help/delivery', 'Returns': '/help/returns', 'Refund policy': '/help/returns', 'Warranty': '/help/warranty',
   'Payment methods': '/help/payment-methods', 'Track order': '/track', 'Contact us': '/help/contact', 'Our story': '/about', 'Careers': '/about',
-  'The Glow Journal': '/journal', 'Glow points': '/glow-club', 'Privacy policy': '/help/privacy', 'Terms & conditions': '/help/terms',
+  'The Glow Journal': '/journal', 'Glow points': '/glow-club', 'Glow Club': '/glow-club', 'Privacy policy': '/help/privacy', 'Terms & conditions': '/help/terms',
   'Terms of service': '/help/terms', 'Cookie settings': '/cookies/settings', 'Help centre': '/help', 'Skincare': '/skincare', 'Makeup': '/serums', 'Hair': '/serums', 'Offers': '/offers',
 };
 // Top navigation item -> page (hover still opens its mega menu)
@@ -112,6 +112,9 @@ const ACCOUNT_NAV: Record<string, string> = {
   'Referrals': '/account/refer', 'Addresses': '/account/addresses', 'Beauty profile': '/account/beauty-profile',
 };
 const CATEGORY_PAGE: Record<string, string> = { Skincare: "/skincare", Makeup: "/makeup", Hair: "/hair", Fragrance: "/fragrance", Body: "/body", "Body & Wellbeing": "/body" };
+const BY_PAGE: Record<string, string> = { 'concern': '/shop-by/concern', 'skin type': '/shop-by/skin-type', 'budget': '/shop-by/budget' };
+/** 'By concern' / 'By skin type' / 'By budget' heading of a mega menu column (or a 'Shop by …' section title). */
+const byKind = (t: string | null | undefined) => { const m = (t || '').trim().match(/^(?:Shop )?by (concern|skin type|budget)$/i); return m ? m[1].toLowerCase() : null; };
 const SHOP_BY: Record<string, string> = { 'Concern': '/shop-by/concern', 'Skin type': '/shop-by/skin-type', 'Budget': '/shop-by/budget' };
 const SKIN = /^(Dry|Oily|Combination|Normal|Sensitive)$|^Shop (dry|oily|combination|normal|sensitive) skin$/;
 
@@ -202,6 +205,17 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       if (n.n === 'Plus' && line && line === first) return { ...click('/bag/sticker'), className: 'qty-plus' };
       return undefined;
     }
+    // Shop by: 'By concern / skin type / budget' headings (mega menus, 'Shop by concern' section titles) open their landing page;
+    // the links under such a mega menu heading open that page's results
+    if (n.t === 'T' && byKind(n.txt) && (inside(path, p => set(p) === 'Mega Menu') || inside(path, p => set(p) === 'Section Header'))) { /* text layers take no clicks in TextNode: draw this one as a clickable heading */
+      const fill = (n.f as any)?.[0];
+      return { ...click(BY_PAGE[byKind(n.txt)!]), render: React.createElement('span', { className: `shopby-head ${(n.s && TEXT[n.s]) || ''}`, style: { color: fill ? (fill.c ? `var(--${fill.c.replace(/\//g, '-')}, ${fill.h})` : fill.h) : undefined, whiteSpace: 'pre' } }, n.txt) };
+    }
+    if (s === 'Link Button' && inside(path, p => set(p) === 'Mega Menu')) {
+      const col = [...path].reverse().find(p => (p.c || '').startsWith('Mega Menu / Column'));
+      const head = col && (function f(m: SpecNode): string | null { if (m.t === 'T' && byKind(m.txt)) return byKind(m.txt); for (const k of m.k || []) { const r = f(k); if (r) return r; } return null; })(col);
+      if (head) return click(BY_PAGE[head] + '/results');
+    }
     // gift wrap: optional, not in the bag by default (giftWrap.ts)
     if (n.n === 'Gift wrap line') return { className: 'gw-line' };
     if (n.n === 'Gift wrap option') return { ...click('/bag/gift-wrap'), className: 'gw-option' };
@@ -225,6 +239,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     }
     // footer legal row: 'Cookie settings' became 'Help centre' in the DS Footer (2026-11-30); screens exported before that still say Cookie settings
     if (n.t === 'T' && n.txt === 'Cookie settings' && inside(path, p => set(p) === 'Footer')) return { text: 'Help centre' };
+    if (n.t === 'T' && n.txt === 'Glow points' && inside(path, p => set(p) === 'Footer')) return { text: 'Glow Club' }; /* DS Footer 'Link-Glow' renamed 2026-11-30 */
     if (s === 'Link Button' && n.n === 'Link-Cookies' && inside(path, p => set(p) === 'Footer')) return click('/help');
     // easter eggs
     if (s === 'Hidden Sparkle') return click(route === '/sparkle' || route === '/serums' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');

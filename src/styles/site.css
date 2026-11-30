@@ -60,3 +60,5 @@ img { user-select: none; }
 /* gift wrap (giftWrap.ts): the wrap line shows only once added; the full bag's 'Add gift wrapping' row hides then */
 html:not(.gw-added) .gw-line { display: none !important; }
 html.gw-added .gw-option { display: none !important; }
+/* Shop by headings in mega menus and section titles open their landing page */
+.shopby-head:hover { text-decoration: underline; text-underline-offset: 3px; }
