@@ -17,7 +17,30 @@ const AUTO: Record<string, [string, number]> = {
 async function load(file: string) {
   if (cache[file]) return cache[file];
   const mod = await loaders[`./screens/${file}.json`]();
-  return (cache[file] = mod.default);
+  return (cache[file] = await withEasterEggs(file, mod.default));
+}
+
+// Easter eggs reachable from the normal pages, as designed in Figma:
+// 1 Catch the Sparkle: the Sparkle screens are the Serums page with a Hidden Sparkle, so /serums carries it too.
+// 2 Secret codeword: 'Secret 1 Help centre' has 'Psst… you made it all the way here?' as the 2nd FAQ, so /help lists it (closed).
+const findAll = (n: SpecNode, ok: (m: SpecNode) => boolean, out: SpecNode[] = []) => { if (ok(n)) out.push(n); for (const k of n.k || []) findAll(k, ok, out); return out; };
+const isFaq = (m: SpecNode) => (m.c || '').startsWith('Accordion Item');
+async function withEasterEggs(file: string, spec: SpecNode): Promise<SpecNode> {
+  if (file !== 'serums' && file !== 'help') return spec;
+  const copy: SpecNode = JSON.parse(JSON.stringify(spec));
+  if (file === 'serums') {
+    const src = (await loaders['./screens/sparkle-0.json']()).default;
+    const sparkle = findAll(src, m => (m.c || '').startsWith('Hidden Sparkle'))[0];
+    if (sparkle) copy.k = [...(copy.k || []), JSON.parse(JSON.stringify(sparkle))];
+  } else {
+    const src = (await loaders['./screens/secret-1.json']()).default;
+    const secretQ = findAll(src, isFaq)[1];
+    const faq = findAll(copy, isFaq)[1];
+    const q = secretQ && findAll(secretQ, m => !!m.txt)[0]?.txt;
+    const t = faq && findAll(faq, m => !!m.txt)[0];
+    if (q && t) { t.txt = q; faq.n = 'Secret FAQ'; }
+  }
+  return copy;
 }
 
 // Pop-ups drawn in Figma as overlays on the homepage: the cookie banner (first visit, any page), Cookie settings,

@@ -120,6 +120,10 @@ const quizNext = (route: string) => {
   return null;
 };
 
+const HELP_TOPIC: Record<string, string> = {
+  'Orders & delivery': '/help/delivery', 'Returns & refunds': '/help/returns', 'Payment': '/help/payment-methods',
+  'Gift cards': '/help/gift-cards', 'Glow Club & Elite': '/help/glow-club', 'My account': '/help/account',
+};
 export interface PopupUi { popup: string | null; close: () => void; open: (k: 'cookie' | 'settings' | 'news') => void; decideCookies: () => void }
 export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string, ui?: PopupUi, chatUi?: { chat: string | null; setChat: (s: any) => void }) {
   return (n: SpecNode, path: SpecNode[]): Behavior | undefined => {
@@ -176,7 +180,12 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     };
 
     // easter eggs
-    if (s === 'Hidden Sparkle') return click(route === '/sparkle' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
+    if (s === 'Hidden Sparkle') return click(route === '/sparkle' || route === '/serums' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
+    if (s === 'Feature Item' && (route === '/help' || route === '/secret/help') && inside(path, p => p.n === 'Topic grid')) { /* help centre topics open their help page */
+      const to = HELP_TOPIC[l()]; if (to) return click(to);
+    }
+    if (n.n === 'Secret FAQ' && route === '/help') return click('/secret/help'); /* Psst… opens the codeword answer */
+    if (s === 'Accordion Item' && route === '/secret/help' && /^Psst/.test(l())) return click('/help'); /* closes it again */
     if (route === '/sparkle/caught' && s === 'Button') return click('/sparkle/after');
     if (route === '/secret/search' && s === 'Search Suggestions') return click('/secret/offers');
 
