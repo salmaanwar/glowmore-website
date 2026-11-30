@@ -5,6 +5,8 @@ import type { SpecNode } from './render/types';
 import { ROUTES } from './routes';
 import { makeResolver } from './behaviors';
 import { openedFrom } from './render/SearchField';
+import { initGiftWrap } from './render/giftWrap';
+initGiftWrap();
 
 const loaders = import.meta.glob<{ default: SpecNode }>('./screens/*.json');
 const cache: Record<string, SpecNode> = {};
@@ -26,7 +28,22 @@ async function load(file: string) {
 // 2 Secret codeword: 'Secret 1 Help centre' has 'Psst… you made it all the way here?' as the 2nd FAQ, so /help lists it (closed).
 const findAll = (n: SpecNode, ok: (m: SpecNode) => boolean, out: SpecNode[] = []) => { if (ok(n)) out.push(n); for (const k of n.k || []) findAll(k, ok, out); return out; };
 const isFaq = (m: SpecNode) => (m.c || '').startsWith('Accordion Item');
+// Gift wrap is not in the bag by default: the bag's wrap Cart Line becomes 'Gift wrap line' (shown once added, giftWrap.ts)
+// and the side cart's 'Add gift wrapping' row is placed after it, as on the Figma Cart screens (2026-11-30).
+async function withGiftWrapOption(spec: SpecNode): Promise<SpecNode> {
+  const copy: SpecNode = JSON.parse(JSON.stringify(spec));
+  const holder = findAll(copy, m => (m.k || []).some(k => k.n === 'Cart Line' && JSON.stringify(k).includes('Gift wrap')))[0];
+  const mini = (await loaders['./screens/minicart.json']()).default;
+  const item = findAll(mini, m => m.n === 'Gift wrap' && m.t === 'I')[0];
+  if (!holder || !item) return copy;
+  const kids = holder.k || [];
+  const i = kids.findIndex(k => k.n === 'Cart Line' && JSON.stringify(k).includes('Gift wrap'));
+  kids[i].n = 'Gift wrap line';
+  kids.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(item)), n: 'Gift wrap option', w: kids[i].w });
+  return copy;
+}
 async function withEasterEggs(file: string, spec: SpecNode): Promise<SpecNode> {
+  if (file === 'cart' || file === 'giftwrap') return withGiftWrapOption(spec);
   if (file !== 'serums' && file !== 'help') return spec;
   const copy: SpecNode = JSON.parse(JSON.stringify(spec));
   if (file === 'serums') {
@@ -46,8 +63,8 @@ async function withEasterEggs(file: string, spec: SpecNode): Promise<SpecNode> {
 
 // Pop-ups drawn in Figma as overlays on the homepage: the cookie banner (first visit, any page), Cookie settings,
 // and the newsletter pop-up (once per visit on the homepage, after the cookie choice). Choices are remembered.
-type Popup = 'cookie' | 'settings' | 'news' | null;
-const POPUP_SRC: Record<string, [string, string]> = { cookie: ['cookie-banner', 'Cookie Banner'], settings: ['cookie-settings', 'Overlay'], news: ['newsletter-popup', 'Overlay'] };
+type Popup = 'cookie' | 'settings' | 'news' | 'cart' | null;
+const POPUP_SRC: Record<string, [string, string]> = { cookie: ['cookie-banner', 'Cookie Banner'], settings: ['cookie-settings', 'Overlay'], news: ['newsletter-popup', 'Overlay'], cart: ['minicart', 'Overlay'] }; /* cart: the side cart (Mini cart drawer), opened from the bag icon */
 const store = { get: (s: Storage | null, k: string) => { try { return s ? s.getItem(k) : null; } catch { return null; } }, set: (s: Storage | null, k: string) => { try { if (s) s.setItem(k, '1'); } catch { /* private mode */ } } };
 const local = (() => { try { return window.localStorage; } catch { return null; } })();
 const session = (() => { try { return window.sessionStorage; } catch { return null; } })();
@@ -74,13 +91,13 @@ export default function App() {
   const [mega, setMega] = useState<SpecNode | null>(null);
   const [megaFile, setMegaFile] = useState<string | null>(null); /* the open mega menu: opens and closes on click only */
   const closeMega = () => { setMega(null); setMegaFile(null); };
-  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") closeMega(); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
+  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { closeMega(); setPopup(p => (p === 'cart' ? null : p)); } }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
   const [popup, setPopup] = useState<Popup>(null);
   const [layers, setLayers] = useState<Record<string, SpecNode>>({});
   const [cookiesDone, setCookiesDone] = useState(!!store.get(local, 'gm-cookies'));
   useEffect(() => { Promise.all(Object.entries(POPUP_SRC).map(async ([k, [f, name]]) => { const s = await load(f); const n = (s.k || []).find(c => c.n === name); return [k, n] as const; })).then(list => setLayers(Object.fromEntries(list.filter(([, n]) => n) as [string, SpecNode][]))); }, []);
   useEffect(() => { if (!cookiesDone && !POPUP_ROUTES.includes(route)) setPopup(p => p || 'cookie'); }, [cookiesDone, route]);
-  useEffect(() => { setPopup(p => (p === 'news' ? null : p)); }, [route]); /* the newsletter pop-up belongs to the page it opened on */
+  useEffect(() => { setPopup(p => (p === 'news' || p === 'cart' ? null : p)); }, [route]); /* the newsletter pop-up and the side cart belong to the page they opened on */
   useEffect(() => { if (!cookiesDone || popup || route !== '/' || store.get(session, 'gm-news')) return; const t = window.setTimeout(() => { store.set(session, 'gm-news'); setPopup('news'); }, 5000); return () => window.clearTimeout(t); }, [cookiesDone, popup, route]);
   const ui = useMemo(() => ({
     popup,

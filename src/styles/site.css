@@ -57,3 +57,6 @@ img { user-select: none; }
 .wl-p-spark { background: var(--color-icon-brand); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 @keyframes wl-fly { 0% { transform: translate(0,0) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(25deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wl-heart img.wl-pop, .wl-heart img.wl-squish { animation: none; } .wl-burst { display: none; } }
+/* gift wrap (giftWrap.ts): the wrap line shows only once added; the full bag's 'Add gift wrapping' row hides then */
+html:not(.gw-added) .gw-line { display: none !important; }
+html.gw-added .gw-option { display: none !important; }

@@ -5,6 +5,7 @@ import { ProductStack } from './render/ProductStack';
 import { AnnouncementRotator } from './render/AnnouncementRotator';
 import { HeroCarousel } from './render/HeroCarousel';
 import { WishlistHeart } from './render/WishlistHeart';
+import { setGiftWrap } from './render/giftWrap';
 import { SearchField, SEARCH_ROUTES, openedFrom, closeSearch } from './render/SearchField';
 import { TEXT } from './render/Renderer';
 import type { SpecNode } from './render/types';
@@ -127,7 +128,7 @@ const HELP_TOPIC: Record<string, string> = {
   'Orders & delivery': '/help/delivery', 'Returns & refunds': '/help/returns', 'Payment': '/help/payment-methods',
   'Gift cards': '/help/gift-cards', 'Glow Club & Elite': '/help/glow-club', 'My account': '/help/account',
 };
-export interface PopupUi { popup: string | null; close: () => void; open: (k: 'cookie' | 'settings' | 'news') => void; decideCookies: () => void }
+export interface PopupUi { popup: string | null; close: () => void; open: (k: 'cookie' | 'settings' | 'news' | 'cart') => void; decideCookies: () => void }
 export function makeResolver(go: (to: string) => void, back: () => void, openMega: (file: string | null) => void, route: string, ui?: PopupUi, chatUi?: { chat: string | null; setChat: (s: any) => void }) {
   return (n: SpecNode, path: SpecNode[]): Behavior | undefined => {
     const s = set(n);
@@ -155,6 +156,15 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
     if (ui && ui.popup) {
       const act = (f: () => void) => ({ onClick: (e: React.MouseEvent) => { e.stopPropagation(); f(); } });
       if (n.n === 'Overlay' && path.length === 0) return { onClick: (e: React.MouseEvent) => { if (e.target === e.currentTarget) (ui.popup === 'settings' ? ui.decideCookies : ui.close)(); } };
+      if (ui.popup === 'cart' && n.n === 'Gift wrap' && s === 'Menu') return act(() => { ui.close(); go('/bag/gift-wrap'); }); /* side cart: Add gift wrapping */
+      if (ui.popup === 'cart') { /* side cart: View bag / Checkout leave the drawer for their page; Close, the scrim and Escape close it */
+        const t = l();
+        if (s === 'Button' && /^View bag/.test(t)) return act(() => { ui.close(); go('/bag'); });
+        if (s === 'Button' && /^Checkout/.test(t)) return act(() => { ui.close(); go('/checkout'); });
+        if (s === 'Button' && /^Add plan/.test(t)) return act(() => { ui.close(); go('/elite/plan'); });
+        if (n.n === 'Close' && s === 'Icon Button') return { ...act(ui.close), className: 'popup-close' };
+        if (s === 'Icon Button') return act(() => {}); /* quantity and remove: designed states only */
+      }
       if (s === 'Button' || s === 'Link Button') {
         const t = l();
         if (/^(Accept all|Decline|Save my choices)$/.test(t)) return act(ui.decideCookies);
@@ -184,6 +194,14 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
 
     // search: a click outside the open search (the scrim) closes it and returns to the page it was opened from
     if (n.n === 'Scrim' && path.length === 1 && SEARCH_ROUTES.includes(route)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); closeSearch(go); } };
+    // gift wrap: optional, not in the bag by default (giftWrap.ts)
+    if (n.n === 'Gift wrap line') return { className: 'gw-line' };
+    if (n.n === 'Gift wrap option') return { ...click('/bag/gift-wrap'), className: 'gw-option' };
+    if (s === 'Icon Button' && n.n === 'Remove' && inside(path, p => p.n === 'Gift wrap line')) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); setGiftWrap(false); } };
+    if (route === '/bag/gift-wrap' && inside(path, p => p.n === 'Overlay')) {
+      if (s === 'Button' && /^Add gift wrap/.test(l())) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); setGiftWrap(true); go('/bag'); } };
+      if (s === 'Icon Button' && (n.n === 'Back' || n.n === 'Close')) return click('/bag');
+    }
     // wishlist heart on every product card: a toggle with a micro interaction (WishlistHeart)
     if ((n.n === 'Wishlist' || n.n === 'Wishlist Saved') && n.t === 'G') {
       const card = [...path].reverse().find(p => set(p) === 'Product Card');
@@ -219,7 +237,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       return undefined; /* in-page anchors on help pages */
     }
     if (inside(path, p => set(p) === 'Top Bar')) {
-      if (n.n === 'Bag') return click('/bag');
+      if (n.n === 'Bag') return ui ? { onClick: (e: React.MouseEvent) => { e.stopPropagation(); ui.open('cart'); } } : click('/bag'); /* bag icon opens the side cart */
       if (n.n === 'Account') return click(route.startsWith('/account') ? '/account' : '/sign-in');
       if (n.n === 'Wishlist') return click('/account/wishlist');
       if (s === 'Search') { /* opens the search; on the search screens the field itself is a real input (SearchField) */
