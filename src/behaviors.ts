@@ -4,6 +4,8 @@ import React from 'react';
 import { ProductStack } from './render/ProductStack';
 import { AnnouncementRotator } from './render/AnnouncementRotator';
 import { HeroCarousel } from './render/HeroCarousel';
+import { SearchField, SEARCH_ROUTES, openedFrom, closeSearch } from './render/SearchField';
+import { TEXT } from './render/Renderer';
 import type { SpecNode } from './render/types';
 import type { Behavior } from './render/Renderer';
 import { MEGA } from './routes';
@@ -179,6 +181,8 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       },
     };
 
+    // search: a click outside the open search (the scrim) closes it and returns to the page it was opened from
+    if (n.n === 'Scrim' && path.length === 1 && SEARCH_ROUTES.includes(route)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); closeSearch(go); } };
     // easter eggs
     if (s === 'Hidden Sparkle') return click(route === '/sparkle' || route === '/serums' ? '/sparkle/1' : route === '/sparkle/1' ? '/sparkle/2' : '/sparkle/caught');
     if (s === 'Feature Item' && (route === '/help' || route === '/secret/help') && inside(path, p => p.n === 'Topic grid')) { /* help centre topics open their help page */
@@ -201,7 +205,13 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       if (n.n === 'Bag') return click('/bag');
       if (n.n === 'Account') return click(route.startsWith('/account') ? '/account' : '/sign-in');
       if (n.n === 'Wishlist') return click('/account/wishlist');
-      if (s === 'Search') return click(route.startsWith('/secret') ? '/secret/search' : route === '/search/open' ? '/search/typing' : '/search/open');
+      if (s === 'Search') { /* opens the search; on the search screens the field itself is a real input (SearchField) */
+        if (SEARCH_ROUTES.includes(route)) return undefined;
+        return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); openedFrom(route); go(route.startsWith('/secret') ? '/secret/search' : '/search/open'); } };
+      }
+      if (n.n === 'Value' && n.t === 'T' && SEARCH_ROUTES.includes(route) && inside(path, p => set(p) === 'Search')) return {
+        render: React.createElement(SearchField, { route, go, placeholder: 'Search products, brands', designed: n.txt, className: (n.s && TEXT[n.s]) || '' }),
+      };
     }
     if (s === 'Breadcrumb' || s === 'Breadcrumb / Item') { const t = l(); if (BREADCRUMB[t]) return click(BREADCRUMB[t]); }
 

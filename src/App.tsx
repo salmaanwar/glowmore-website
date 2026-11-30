@@ -4,6 +4,7 @@ import { BehaviorCtx, Node, Screen, ViewportCtx } from './render/Renderer';
 import type { SpecNode } from './render/types';
 import { ROUTES } from './routes';
 import { makeResolver } from './behaviors';
+import { openedFrom } from './render/SearchField';
 
 const loaders = import.meta.glob<{ default: SpecNode }>('./screens/*.json');
 const cache: Record<string, SpecNode> = {};
@@ -98,6 +99,7 @@ export default function App() {
   useEffect(() => { const to = AUTO[route]; if (!to) return; const t = window.setTimeout(() => nav(to[0], { replace: true }), to[1]); return () => window.clearTimeout(t); }, [route, nav]);
   useEffect(() => { const fit = () => { setScale(Math.min(1, document.documentElement.clientWidth / 1440)); setWinH(window.innerHeight); }; fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
 
+  useEffect(() => { openedFrom(route); }, [route]); /* the last page outside search: where closing the search returns to */
   const resolver = useMemo(() => makeResolver(
     to => nav(to),
     () => (window.history.length > 1 ? nav(-1) : nav('/')),

@@ -36,3 +36,6 @@ img { user-select: none; }
 /* Hero Carousel: Dissolve between slides like the Figma prototype */
 .hero-slide { transition: opacity 400ms ease-out; }
 .hero-control { cursor: pointer; }
+/* search field on the search screens (SearchField): placeholder in color/text/placeholder, no browser clear button */
+.search-field::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+.search-field::-webkit-search-cancel-button { display: none; }

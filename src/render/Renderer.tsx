@@ -6,7 +6,7 @@ import map from '../styles/varmap.json';
 import imgIndex from '../styles/imgindex.json';
 
 const VARS = map.vars as Record<string, string>;
-const TEXT = map.text as Record<string, string>;
+export const TEXT = map.text as Record<string, string>;
 const FX = map.fx as Record<string, string>;
 const VALS = (map as any).vals as Record<string, string>;
 const IMGS = imgIndex as Record<string, string>;
