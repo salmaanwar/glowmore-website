@@ -1,24 +1,24 @@
 <svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_dd_218_54346)">
+<g filter="url(#filter0_dd_234_56221)">
 <path d="M5 21C5 9.95431 13.9543 1 25 1C36.0457 1 45 9.95431 45 21C45 32.0457 36.0457 41 25 41C13.9543 41 5 32.0457 5 21Z" fill="white"/>
 <path d="M26 29.9981V21.9981H33V26.9981C32.943 28.6981 31.71 29.9381 30 29.9981H26ZM24 29.9981H20C18.3 29.9411 17.06 28.7081 17 26.9981V21.9981H24V29.9981ZM25 12.3581C25.883 11.4691 26.73 11.0481 28 11.0081C28.158 11.0031 28.56 10.9961 28.77 11.0281C29.376 11.1381 29.86 11.6281 29.97 12.2281C30.007 12.4281 29.998 12.8281 29.994 12.9981C29.975 13.7181 29.789 14.3481 29.458 14.9981H32C33.14 15.0441 33.95 15.8521 34 16.9981V18.9981C33.983 19.3681 33.89 19.6581 33.73 19.9981H26V16.9981C25.94 15.9681 24.58 15.5981 24.11 16.5581C24.0401 16.6944 24.0025 16.8449 24 16.9981V19.9981H16.27C16.11 19.6591 16.017 19.3761 16 18.9981V16.9981C16.046 15.8581 16.854 15.0481 18 14.9981H20.53C20.2 14.3481 20.01 13.7181 20 12.9981C19.996 12.8371 19.987 12.4321 20.02 12.2281C20.13 11.6221 20.62 11.1381 21.22 11.0281C21.422 10.9921 21.83 10.9991 21.99 11.0041C23.26 11.0441 24.1 11.4701 24.99 12.3541M26 14.9981C27.21 14.9001 27.9 14.2091 28 12.9981C26.79 13.0961 26.1 13.7871 26 14.9981ZM24 14.9981C23.902 13.7881 23.211 13.0981 22 12.9981C22.098 14.2081 22.789 14.8981 24 14.9981Z" fill="#1D766D"/>
 </g>
 <defs>
-<filter id="filter0_dd_218_54346" x="0" y="0" width="50" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_dd_234_56221" x="0" y="0" width="50" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_218_54346"/>
+<feMorphology radius="1" operator="erode" in="SourceAlpha" result="effect1_dropShadow_234_56221"/>
 <feOffset dy="4"/>
 <feGaussianBlur stdDeviation="3"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_218_54346"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_234_56221"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_218_54346"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_234_56221"/>
 <feOffset dy="2"/>
 <feGaussianBlur stdDeviation="2"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="effect1_dropShadow_218_54346" result="effect2_dropShadow_218_54346"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_218_54346" result="shape"/>
+<feBlend mode="normal" in2="effect1_dropShadow_234_56221" result="effect2_dropShadow_234_56221"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_234_56221" result="shape"/>
 </filter>
 </defs>
 </svg>
