@@ -194,6 +194,14 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
 
     // search: a click outside the open search (the scrim) closes it and returns to the page it was opened from
     if (n.n === 'Scrim' && path.length === 1 && SEARCH_ROUTES.includes(route)) return { onClick: (e: React.MouseEvent) => { e.stopPropagation(); closeSearch(go); } };
+    // bag: + on the first product reaches the mystery sticker threshold -> 'Cart - Sticker won' (/bag/sticker); the other steppers are display only
+    if (route === '/bag' && s === 'Icon Button' && (n.n === 'Plus' || n.n === 'Minus')) {
+      const i = path.findIndex(p => p.n === 'Cart Line');
+      const line = path[i], parent = path[i - 1];
+      const first = parent && (parent.k || []).find(k => k.n === 'Cart Line');
+      if (n.n === 'Plus' && line && line === first) return { ...click('/bag/sticker'), className: 'qty-plus' };
+      return undefined;
+    }
     // gift wrap: optional, not in the bag by default (giftWrap.ts)
     if (n.n === 'Gift wrap line') return { className: 'gw-line' };
     if (n.n === 'Gift wrap option') return { ...click('/bag/gift-wrap'), className: 'gw-option' };
