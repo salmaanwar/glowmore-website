@@ -83,7 +83,7 @@ const BUTTONS: [RegExp, string][] = [
   // gifts
   [/^Take the gift quiz$/, '/gift-quiz'], [/^Start the quiz$/, '/gift-quiz/1'], [/^Back to gifts$/, '/gifts'],
   [/^(Buy a gift card|Gift cards)$/, '/gifts/gift-card'], [/^(Check balance|Check your balance)$/, '/gifts/balance'], [/^How to use it$/, '/gifts/balance/how-to-use'],
-  [/^(Shop under|Gifts for|Gift sets|Under .*EGP|Shop luxury|Ramadan|Mother|Valentine|Birthday$)/, '/gifts/results'],
+  [/^Gift sets & bundles$/, '/gifts'], [/^(Shop under|Gifts for|Gift sets|Under .*EGP|Shop luxury|Ramadan|Mother|Valentine|Birthday$)/, '/gifts/results'],
   // help + system
   [/^(Chat with us|Chat on WhatsApp)$/, '/chat/open'], [/^Keep asking$/, '/chat/conversation'],
   [/^Manage preferences$/, '/cookies/settings'], [/^(Accept all|Decline|Save my choices)$/, '/'],
@@ -276,7 +276,7 @@ export function makeResolver(go: (to: string) => void, back: () => void, openMeg
       if (route.startsWith('/chat') && s === 'Chip') return click('/chat/conversation');
       // brand names and mega menu links
       if (s === 'Link Button' && inside(path, p => set(p) === 'Brand Directory')) return click('/brands/cosrx');
-      if (s === 'Link Button' && inside(path, p => set(p) === 'Mega Menu')) return click(t === 'COSRX' ? '/brands/cosrx' : t === 'Skincare' ? '/skincare' : '/serums');
+      if (s === 'Link Button' && inside(path, p => set(p) === 'Mega Menu')) return click(t === 'COSRX' ? '/brands/cosrx' : t === 'Skincare' ? '/skincare' : t === 'Gift sets & bundles' ? '/gifts' : '/serums');
       if (s === 'Link Button' && /^Search for/.test(t)) return click('/search');
     }
 
